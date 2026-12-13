@@ -665,9 +665,15 @@
     <div class="animate-modal bg-slate-900 border border-blue-400/35 rounded-3xl max-w-6xl w-full h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Builder Header -->
       <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Custom Board Builder</h2>
-          <p class="text-xs text-slate-400">Customize categories, clues, answers, values, Daily Doubles, Round 2, and Final Jeopardy.</p>
+        <div class="flex items-center gap-3 flex-wrap">
+          <button id="btn-builder-home" class="px-3.5 py-2 rounded-xl bg-blue-900/80 hover:bg-blue-800 border border-blue-400/40 text-blue-100 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+            <span>🏠</span>
+            <span>Back to Home</span>
+          </button>
+          <div>
+            <h2 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Custom Board Builder</h2>
+            <p class="text-xs text-slate-400">Customize categories, clues, answers, values, Daily Doubles, Round 2, and Final Jeopardy.</p>
+          </div>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button id="btn-builder-lock-settings" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 text-xs font-bold transition">🔒 Protect Board</button>
@@ -773,7 +779,7 @@
 
       <!-- Builder Footer -->
       <div class="px-5 py-4 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
-        <p id="builder-status-note" class="text-xs text-slate-400">Edits are saved to your account when connected, or exportable as JSON.</p>
+        <p id="builder-status-note" class="text-xs text-slate-400">Saved boards are stored in your shared family library so they stay available after refreshes and across devices.</p>
         <div class="flex items-center gap-2.5">
           <button id="btn-builder-save" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
             💾 Save Board
@@ -788,7 +794,7 @@
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { initializeApp, deleteApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
     import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore, initializeFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
@@ -1233,7 +1239,12 @@
 
       try {
         statusEl.textContent = "Connecting to live multiplayer...";
-        firebaseApp = initializeApp(config, `jeopardy_${Date.now()}`);
+        if (firebaseApp) {
+          try { await deleteApp(firebaseApp); } catch (_) {}
+          firebaseApp = null;
+        }
+        // Use a consistent app name so Firebase Auth persists the session across page refreshes
+        firebaseApp = initializeApp(config, "family-jeopardy-main");
         auth = getAuth(firebaseApp);
 
         // Force long polling so mobile Safari / Wi-Fi routers never buffer buzzer state updates
@@ -1243,13 +1254,18 @@
           db = getFirestore(firebaseApp);
         }
 
+        // Wait for any persisted session to restore before creating a new anonymous account
+        if (typeof auth.authStateReady === "function") {
+          await auth.authStateReady();
+        }
+
         if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
           try {
             await signInWithCustomToken(auth, __initial_auth_token);
           } catch (_) {
-            await signInAnonymously(auth);
+            if (!auth.currentUser) await signInAnonymously(auth);
           }
-        } else {
+        } else if (!auth.currentUser) {
           await signInAnonymously(auth);
         }
 
@@ -1311,11 +1327,19 @@
     // =========================================================================
     // 7. SAVED CUSTOM BOARDS (FIRESTORE)
     // =========================================================================
+    function customBoardsCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "customBoards");
+    }
+
+    function customBoardDocRef(boardId) {
+      return doc(db, "artifacts", appId, "public", "data", "customBoards", boardId);
+    }
+
     function subscribeSavedBoards() {
       if (!db || !currentUser) return;
       if (savedBoardsUnsubscribe) savedBoardsUnsubscribe();
 
-      const colRef = collection(db, "artifacts", appId, "users", currentUser.uid, "customBoards");
+      const colRef = customBoardsCollectionRef();
       savedBoardsUnsubscribe = onSnapshot(
         colRef,
         (snap) => {
@@ -2837,156 +2861,25 @@
       document.getElementById("modal-builder").classList.add("hidden");
     });
 
-    // Unlock Board Handler
-    function attemptUnlockBoard() {
-      const creatorInput = document.getElementById("input-unlock-creator").value.trim();
-      const passInput = document.getElementById("input-unlock-passcode").value;
-      const errEl = document.getElementById("builder-unlock-error");
-      errEl.classList.add("hidden");
-
-      if (!creatorInput || !passInput) {
-        errEl.textContent = "Please enter both the Creator Name and Passcode.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      const lock = builderDraft?.lock;
-      const enteredHash = hashPasscode(creatorInput, passInput);
-      const expectedName = (lock?.creatorName || "").trim().toLowerCase();
-
-      if (creatorInput.toLowerCase() === expectedName && enteredHash === lock?.passcodeHash) {
-        unlockedBoardTokens.add(getLockToken(lock));
-        playSound("join");
-        renderBuilder();
-        showToast("Board unlocked!", "success");
+    document.getElementById("btn-builder-home").addEventListener("click", async () => {
+      if (builderOpenedFromHost && currentRoomCode) {
+        const ok = await showConfirm("Return to Home Screen?", "This will close the board editor and exit your current live game room.");
+        if (!ok) return;
+        unlockedBoardTokens.clear();
+        document.getElementById("modal-builder").classList.add("hidden");
+        leaveCurrentRoom(true);
       } else {
-        playSound("incorrect");
-        errEl.textContent = "Incorrect Creator Name or Passcode. Please try again.";
-        errEl.classList.remove("hidden");
+        unlockedBoardTokens.clear();
+        document.getElementById("modal-builder").classList.add("hidden");
+        showView("view-lobby");
       }
-    }
-
-    document.getElementById("btn-builder-unlock").addEventListener("click", attemptUnlockBoard);
-    document.getElementById("input-unlock-passcode").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") attemptUnlockBoard();
     });
-
-    // Hide & Re-Lock immediately
-    document.getElementById("btn-builder-relock").addEventListener("click", () => {
-      const token = getLockToken(builderDraft?.lock);
-      if (token) unlockedBoardTokens.delete(token);
-      renderBuilder();
-      showToast("Questions & answers hidden.", "info");
-    });
-
-    // Protect Board / Set Lock Modal
-    const lockModal = document.getElementById("modal-board-lock");
-    document.getElementById("btn-builder-lock-settings").addEventListener("click", () => {
-      document.getElementById("lock-modal-error").classList.add("hidden");
-      document.getElementById("input-lock-creator").value = builderDraft?.lock?.creatorName || "";
-      document.getElementById("input-lock-passcode").value = "";
-      document.getElementById("btn-remove-board-lock").classList.toggle("hidden", !builderDraft?.lock?.enabled);
-      lockModal.classList.remove("hidden");
-    });
-
-    document.getElementById("btn-close-lock-modal").addEventListener("click", () => lockModal.classList.add("hidden"));
-    document.getElementById("btn-cancel-lock-modal").addEventListener("click", () => lockModal.classList.add("hidden"));
-
-    document.getElementById("btn-save-board-lock").addEventListener("click", () => {
-      const creatorName = document.getElementById("input-lock-creator").value.trim();
-      const passcode = document.getElementById("input-lock-passcode").value;
-      const errEl = document.getElementById("lock-modal-error");
-      errEl.classList.add("hidden");
-
-      if (!creatorName) {
-        errEl.textContent = "Please enter a Creator Name.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-      if (passcode.length < 3) {
-        errEl.textContent = "Passcode must be at least 3 characters.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      builderDraft.lock = {
-        enabled: true,
-        creatorName,
-        passcodeHash: hashPasscode(creatorName, passcode)
-      };
-      unlockedBoardTokens.add(getLockToken(builderDraft.lock));
-      lockModal.classList.add("hidden");
-      renderBuilder();
-      showToast(`Board protected by ${creatorName}! Remember to click Save Board.`, "success");
-    });
-
-    document.getElementById("btn-remove-board-lock").addEventListener("click", () => {
-      builderDraft.lock = null;
-      lockModal.classList.add("hidden");
-      renderBuilder();
-      showToast("Board lock removed. Remember to click Save Board.", "info");
-    });
-
-    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
-      const activeList = builderActiveTab === "r2" ? builderDraft.round2Categories : builderDraft.categories;
-      if (activeList.length >= 6) return;
-      const mult = builderActiveTab === "r2" ? 2 : 1;
-      activeList.push({
-        title: `Category ${activeList.length + 1}`,
-        clues: [200, 400, 600, 800, 1000].map((v) => ({
-          value: v * mult,
-          question: "",
-          answer: "",
-          dailyDouble: false
-        }))
-      });
-      renderBuilder();
-    });
-
-    document.getElementById("btn-builder-new").addEventListener("click", () => {
-      builderSelectedId = "";
-      builderDraft = createBlankBoard();
-      builderActiveTab = "r1";
-      renderBuilder();
-      showToast("Started a blank custom board.", "info");
-    });
-
-    document.getElementById("btn-builder-defaults").addEventListener("click", () => {
-      builderSelectedId = "";
-      builderDraft = createDefaultBoard();
-      builderActiveTab = "r1";
-      renderBuilder();
-      showToast("Restored default Family Trivia board.", "info");
-    });
-
-    document.getElementById("builder-saved-select").addEventListener("change", (e) => {
-      const id = e.target.value;
-      builderSelectedId = id;
-      if (id) {
-        const found = savedBoards.find((b) => b.id === id);
-        if (found) {
-          builderDraft = {
-            name: found.name || "Untitled Board",
-            categories: JSON.parse(JSON.stringify(found.categories || [])),
-            round2Categories: found.round2Categories
-              ? JSON.parse(JSON.stringify(found.round2Categories))
-              : buildAutoRound2FromRound1(found.categories || []),
-            finalJeopardy: found.finalJeopardy
-              ? JSON.parse(JSON.stringify(found.finalJeopardy))
-              : createDefaultBoard().finalJeopardy,
-            lock: found.lock ? JSON.parse(JSON.stringify(found.lock)) : null
-          };
-        }
-      }
-      renderBuilder();
-    });
-
     document.getElementById("btn-builder-delete-saved").addEventListener("click", async () => {
       if (!builderSelectedId || !currentUser || !db) return;
       const ok = await showConfirm("Delete Saved Board?", "This permanently removes the selected custom board.");
       if (!ok) return;
       try {
-        await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", builderSelectedId));
+        await deleteDoc(customBoardDocRef(builderSelectedId));
         builderSelectedId = "";
         builderDraft = createDefaultBoard();
         renderBuilder();
@@ -2998,22 +2891,24 @@
 
     document.getElementById("btn-builder-save").addEventListener("click", async () => {
       if (!currentUser || !db) {
-        showToast("Connect multiplayer first to save boards to your account, or use Export JSON.", "warn");
+        showToast("Connect multiplayer first to save boards, or use Export JSON.", "warn");
         return;
       }
       ensureDraftStructure();
       const boardName = (builderDraft.name || "").trim() || "Untitled Trivia Board";
       const boardId = builderSelectedId || `board_${Date.now()}`;
       try {
-        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", boardId), {
+        await setDoc(customBoardDocRef(boardId), {
           name: boardName,
           categories: builderDraft.categories,
           round2Categories: builderDraft.round2Categories,
           finalJeopardy: builderDraft.finalJeopardy,
           lock: builderDraft.lock || null,
+          createdByUid: currentUser.uid,
           updatedAt: Date.now()
         });
         builderSelectedId = boardId;
+        refreshBoardSelectors();
         showToast(`Saved "${boardName}"!`, "success");
       } catch (err) {
         showToast("Could not save board: " + err.message, "error");
