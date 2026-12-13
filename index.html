@@ -2874,6 +2874,158 @@
         showView("view-lobby");
       }
     });
+
+    // Load a saved board from the dropdown
+    document.getElementById("builder-saved-select").addEventListener("change", (e) => {
+      const id = e.target.value;
+      builderSelectedId = id;
+      if (!id) {
+        builderDraft = createDefaultBoard();
+      } else {
+        const found = savedBoards.find((b) => b.id === id);
+        if (found) {
+          const r1 = JSON.parse(JSON.stringify(found.categories || createBlankBoard().categories));
+          builderDraft = {
+            name: found.name || "Untitled Board",
+            categories: r1,
+            round2Categories: Array.isArray(found.round2Categories) && found.round2Categories.length > 0
+              ? JSON.parse(JSON.stringify(found.round2Categories))
+              : buildAutoRound2FromRound1(r1),
+            finalJeopardy: found.finalJeopardy
+              ? JSON.parse(JSON.stringify(found.finalJeopardy))
+              : createDefaultBoard().finalJeopardy,
+            lock: found.lock ? JSON.parse(JSON.stringify(found.lock)) : null
+          };
+        }
+      }
+      builderActiveTab = "r1";
+      renderBuilder();
+    });
+
+    // Start a fresh blank board
+    document.getElementById("btn-builder-new").addEventListener("click", () => {
+      builderSelectedId = "";
+      builderDraft = createBlankBoard();
+      builderActiveTab = "r1";
+      renderBuilder();
+      showToast("Started a new blank board!", "info");
+    });
+
+    // Restore default trivia board into the editor
+    document.getElementById("btn-builder-defaults").addEventListener("click", async () => {
+      const ok = await showConfirm(
+        "Load Default Board?",
+        "Replace the current editor draft with the default Family Trivia Night board?"
+      );
+      if (!ok) return;
+      builderSelectedId = "";
+      builderDraft = createDefaultBoard();
+      builderActiveTab = "r1";
+      renderBuilder();
+      showToast("Default trivia board loaded!", "info");
+    });
+
+    // Add a new category to the active round (max 6)
+    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
+      ensureDraftStructure();
+      const activeList = builderActiveTab === "r2" ? builderDraft.round2Categories : builderDraft.categories;
+      if (activeList.length >= 6) {
+        showToast("Maximum of 6 categories per round.", "warn");
+        return;
+      }
+      const mult = builderActiveTab === "r2" ? 2 : 1;
+      activeList.push({
+        title: `Category ${activeList.length + 1}`,
+        clues: [200, 400, 600, 800, 1000].map((v) => ({
+          value: v * mult,
+          question: "",
+          answer: "",
+          dailyDouble: false
+        }))
+      });
+      renderBuilder();
+    });
+
+    // Board Privacy Lock Modal Controls
+    const boardLockModal = document.getElementById("modal-board-lock");
+    document.getElementById("btn-builder-lock-settings").addEventListener("click", () => {
+      document.getElementById("input-lock-creator").value = builderDraft.lock?.creatorName || "";
+      document.getElementById("input-lock-passcode").value = "";
+      document.getElementById("lock-modal-error").classList.add("hidden");
+      document.getElementById("btn-remove-board-lock").classList.toggle("hidden", !builderDraft.lock?.enabled);
+      boardLockModal.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-lock-modal").addEventListener("click", () => boardLockModal.classList.add("hidden"));
+    document.getElementById("btn-cancel-lock-modal").addEventListener("click", () => boardLockModal.classList.add("hidden"));
+
+    document.getElementById("btn-save-board-lock").addEventListener("click", () => {
+      const creatorName = document.getElementById("input-lock-creator").value.trim();
+      const passcode = document.getElementById("input-lock-passcode").value;
+      const errEl = document.getElementById("lock-modal-error");
+      errEl.classList.add("hidden");
+
+      if (!creatorName || !passcode) {
+        errEl.textContent = "Please enter both a Creator Name and a Passcode.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const passcodeHash = hashPasscode(creatorName, passcode);
+      builderDraft.lock = { enabled: true, creatorName, passcodeHash };
+      const token = getLockToken(builderDraft.lock);
+      if (token) unlockedBoardTokens.add(token);
+
+      boardLockModal.classList.add("hidden");
+      renderBuilder();
+      showToast("Board lock set! Click Save Board to keep it.", "success");
+    });
+
+    document.getElementById("btn-remove-board-lock").addEventListener("click", () => {
+      builderDraft.lock = null;
+      boardLockModal.classList.add("hidden");
+      renderBuilder();
+      showToast("Board lock removed. Click Save Board to update.", "info");
+    });
+
+    document.getElementById("btn-builder-relock").addEventListener("click", () => {
+      const token = getLockToken(builderDraft.lock);
+      if (token) unlockedBoardTokens.delete(token);
+      renderBuilder();
+      showToast("Board hidden & locked.", "info");
+    });
+
+    function attemptUnlockBoard() {
+      const creator = document.getElementById("input-unlock-creator").value.trim();
+      const passcode = document.getElementById("input-unlock-passcode").value;
+      const errEl = document.getElementById("builder-unlock-error");
+      errEl.classList.add("hidden");
+
+      const lock = builderDraft?.lock;
+      if (!lock || !lock.enabled) {
+        renderBuilder();
+        return;
+      }
+
+      const expectedCreator = (lock.creatorName || "").trim().toLowerCase();
+      const candidateHash = hashPasscode(creator, passcode);
+
+      if (creator.toLowerCase() === expectedCreator && candidateHash === lock.passcodeHash) {
+        const token = getLockToken(lock);
+        if (token) unlockedBoardTokens.add(token);
+        renderBuilder();
+        showToast("Board unlocked!", "success");
+      } else {
+        errEl.textContent = "Incorrect Creator Name or Passcode.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-builder-unlock").addEventListener("click", attemptUnlockBoard);
+    document.getElementById("input-unlock-passcode").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptUnlockBoard();
+    });
+
     document.getElementById("btn-builder-delete-saved").addEventListener("click", async () => {
       if (!builderSelectedId || !currentUser || !db) return;
       const ok = await showConfirm("Delete Saved Board?", "This permanently removes the selected custom board.");
