@@ -114,7 +114,6 @@
       animation: modal-pop 0.18s ease-out forwards;
     }
 
-    /* Custom subtle scrollbars */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
     ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
@@ -136,6 +135,42 @@
       <div class="flex justify-end gap-3">
         <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Cancel</button>
         <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow-lg">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BOARD LOCK SETTINGS MODAL ==================== -->
+  <div id="modal-board-lock" class="hidden fixed inset-0 z-[92] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-slate-900 border border-amber-400/45 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">🔒 Protect This Board</h3>
+          <p class="text-xs text-slate-300 mt-1">Hide all questions &amp; answers behind your Creator Name and Passcode.</p>
+        </div>
+        <button id="btn-close-lock-modal" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <div>
+          <label for="input-lock-creator" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1">Creator Name</label>
+          <input id="input-lock-creator" type="text" maxlength="30" placeholder="e.g. Mom, Dad, Alex" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white" />
+        </div>
+        <div>
+          <label for="input-lock-passcode" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1">Passcode / PIN</label>
+          <input id="input-lock-passcode" type="password" maxlength="30" placeholder="Enter a secret code" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-amber-300 font-mono" />
+        </div>
+        <p id="lock-modal-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+        <p class="text-[11px] text-slate-400 leading-relaxed">
+          Remember to click <strong>Save Board</strong> (or <strong>Apply to Live Game</strong>) after setting a lock so it is stored with your board.
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 pt-2">
+        <button id="btn-remove-board-lock" class="hidden px-3.5 py-2.5 rounded-xl bg-rose-900/50 hover:bg-rose-800/70 text-rose-200 text-xs font-bold transition">Remove Lock</button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btn-cancel-lock-modal" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Cancel</button>
+          <button id="btn-save-board-lock" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition shadow-lg">Set Lock</button>
+        </div>
       </div>
     </div>
   </div>
@@ -263,12 +298,12 @@
             <div class="w-12 h-12 rounded-2xl bg-indigo-400/20 border border-indigo-400/40 flex items-center justify-center text-2xl">✏️</div>
             <h2 class="font-display text-2xl font-bold text-white uppercase">Custom Boards</h2>
             <p class="text-xs text-blue-200/75 leading-relaxed">
-              Write your own categories, questions, answers, point values, and Daily Doubles. Save boards or share via JSON.
+              Write your own categories, Round 2, Final Jeopardy, and Daily Doubles. Lock boards with a Creator Name &amp; Passcode.
             </p>
             <div class="rounded-2xl bg-indigo-950/50 border border-indigo-400/20 p-3 text-xs text-indigo-200/85 space-y-1">
-              <p>• Up to 6 custom categories</p>
-              <p>• Toggle Daily Doubles on any clue</p>
-              <p>• Save &amp; switch boards anytime</p>
+              <p>• Round 1, Round 2 (2×) &amp; Final Jeopardy</p>
+              <p>• Passcode lock to hide answers</p>
+              <p>• Save &amp; share via JSON anytime</p>
             </div>
           </div>
           <button id="btn-open-builder-lobby" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 hover:from-indigo-300 hover:to-indigo-500 text-white font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
@@ -294,6 +329,7 @@
     <header class="bg-slate-900/80 backdrop-blur-md border border-blue-400/25 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
       <div class="flex items-center gap-3 flex-wrap">
         <h1 id="host-board-title" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 uppercase tracking-wide">Family Jeopardy!</h1>
+        <span id="host-round-badge" class="px-2.5 py-1 rounded-lg bg-blue-900/90 border border-blue-400/40 text-blue-100 text-xs font-extrabold uppercase tracking-wider">Round 1</span>
         <div class="flex items-center gap-2 bg-blue-950/90 border border-amber-400/45 rounded-xl px-3 py-1.5">
           <span class="text-[11px] uppercase tracking-wider text-blue-200/80 font-semibold">Room Code</span>
           <span id="host-room-code" class="font-mono text-xl font-extrabold text-amber-300 tracking-[0.2em]">----</span>
@@ -302,6 +338,8 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-host-round2" class="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/50 text-amber-200 text-xs sm:text-sm font-bold transition">⚡ Round 2 (2×)</button>
+        <button id="btn-host-final" class="px-3.5 py-2 rounded-xl bg-purple-600/35 hover:bg-purple-600/55 border border-purple-400/50 text-purple-100 text-xs sm:text-sm font-bold transition">🏆 Final Jeopardy</button>
         <button id="btn-host-edit-board" class="px-3.5 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition">✏️ Edit Board</button>
         <button id="btn-host-reset-board" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition">↺ Reset Clues</button>
         <button id="btn-mute-host" class="sound-toggle-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
@@ -348,17 +386,37 @@
       </div>
 
       <!-- Daily Double Wager Bar -->
-      <div id="clue-dd-wager-bar" class="hidden bg-amber-500/15 border border-amber-400/45 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-xs sm:text-sm text-amber-200 font-semibold">
-          ★ Daily Double! Enter the player's wager before judging:
+      <div id="clue-dd-wager-bar" class="hidden bg-amber-500/15 border border-amber-400/45 rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="text-xs sm:text-sm text-amber-200 font-bold">★ Daily Double Wager</p>
+            <p id="dd-max-wager-hint" class="text-[11px] text-amber-100/80">Max wager: $1,000 (Round 1 limit or player balance, whichever is higher)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="select-dd-player" class="rounded-xl bg-slate-950 border border-amber-400/50 px-3 py-1.5 text-xs sm:text-sm font-semibold text-white focus:outline-none">
+              <option value="">Select Wagering Player...</option>
+            </select>
+            <div class="flex items-center gap-1.5">
+              <span class="text-amber-300 font-bold">$</span>
+              <input id="input-dd-wager" type="number" min="0" max="1000" step="100" value="500" class="w-28 rounded-xl bg-slate-950 border border-amber-400/50 px-3 py-1.5 text-sm font-bold text-amber-300 focus:outline-none" />
+            </div>
+          </div>
         </div>
-        <div class="flex items-center gap-2">
-          <span class="text-amber-300 font-bold">$</span>
-          <input id="input-dd-wager" type="number" min="0" step="100" value="500" class="w-28 rounded-xl bg-slate-950 border border-amber-400/50 px-3 py-1.5 text-sm font-bold text-amber-300 focus:outline-none" />
+        <!-- Direct Daily Double Judge Controls -->
+        <div id="dd-direct-judge-bar" class="hidden pt-2 border-t border-amber-400/25 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs text-amber-100/85">Or judge selected player directly:</span>
+          <div class="flex items-center gap-2">
+            <button id="btn-dd-correct" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider transition">
+              ✓ Correct (+$<span class="judge-value-text">500</span>)
+            </button>
+            <button id="btn-dd-incorrect" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs uppercase tracking-wider transition">
+              ✕ Incorrect (-$<span class="judge-value-text">500</span>)
+            </button>
+          </div>
         </div>
       </div>
 
-      <!-- Clue Text -->
+      <!-- Clue Text (Host Screen Only) -->
       <div class="py-4 sm:py-8 px-2 sm:px-6 text-center">
         <p id="clue-modal-question" class="text-2xl sm:text-4xl font-bold text-white leading-snug tracking-tight"></p>
       </div>
@@ -426,6 +484,58 @@
     </div>
   </div>
 
+  <!-- ==================== HOST FINAL JEOPARDY MODAL ==================== -->
+  <div id="modal-final-host" class="hidden fixed inset-0 z-[55] bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="animate-modal bg-gradient-to-b from-indigo-950 via-blue-950 to-slate-950 border-2 border-amber-400/60 rounded-3xl max-w-5xl w-full p-5 sm:p-8 shadow-2xl flex flex-col gap-5 max-h-[94dvh] overflow-y-auto">
+      <!-- Header -->
+      <div class="flex items-center justify-between gap-3 flex-wrap border-b border-amber-400/25 pb-4">
+        <div class="flex items-center gap-3 flex-wrap">
+          <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-widest">🏆 Final Jeopardy</span>
+          <span id="final-host-phase-badge" class="px-3 py-1 rounded-full bg-blue-900/90 border border-blue-400/40 text-blue-100 text-xs font-bold uppercase">Wagering Phase</span>
+        </div>
+        <button id="btn-final-exit" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
+          Return to Board ✕
+        </button>
+      </div>
+
+      <!-- Category Banner -->
+      <div class="text-center space-y-2">
+        <p class="text-xs uppercase tracking-[0.25em] text-amber-300/80 font-bold">Final Jeopardy Category</p>
+        <h2 id="final-host-category" class="font-display text-3xl sm:text-5xl font-bold text-amber-300 uppercase gold-text-shadow">Category</h2>
+      </div>
+
+      <!-- Final Question Box (Shown in Clue & Judging Phases) -->
+      <div id="final-host-question-box" class="hidden bg-blue-950/70 border border-blue-400/35 rounded-3xl p-6 text-center space-y-4">
+        <p id="final-host-question" class="text-2xl sm:text-4xl font-bold text-white leading-snug"></p>
+        <div class="flex flex-col items-center gap-2">
+          <button id="btn-final-toggle-answer" class="px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-bold uppercase tracking-wider text-blue-200 transition">
+            👁️ Peek at Answer (Host)
+          </button>
+          <div id="final-host-answer-box" class="hidden w-full max-w-2xl text-center bg-slate-900/90 border border-emerald-400/40 rounded-2xl px-5 py-3">
+            <span class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-bold block">Correct Answer</span>
+            <p id="final-host-answer" class="text-lg sm:text-xl font-bold text-emerald-300 mt-0.5"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phase Controls -->
+      <div id="final-host-controls" class="flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-final-reveal-clue" class="px-6 py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+          📢 Reveal Final Clue →
+        </button>
+        <button id="btn-final-start-judging" class="hidden px-6 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+          ⚖️ Begin Judging Answers →
+        </button>
+        <button id="btn-final-finish" class="hidden px-6 py-3.5 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+          🏆 Show Final Winner
+        </button>
+      </div>
+
+      <!-- Contestant Cards (Wagering status / One-by-one Judging / Winner Podium) -->
+      <div id="final-host-players-area" class="space-y-3"></div>
+    </div>
+  </div>
+
   <!-- ==================== VIEW 3: PLAYER MOBILE BUZZER ==================== -->
   <div id="view-player" class="hidden min-h-[100dvh] flex flex-col justify-between p-4 max-w-lg mx-auto gap-4">
     <!-- Top Player Bar -->
@@ -446,16 +556,16 @@
       </div>
     </header>
 
-    <!-- Active Clue Card -->
-    <section class="bg-slate-900/80 border border-blue-400/25 rounded-3xl p-4 text-center space-y-1.5 shadow-lg">
+    <!-- Active Clue Card (NEVER shows question text — Host Only!) -->
+    <section id="player-clue-card" class="bg-slate-900/80 border border-blue-400/25 rounded-3xl p-4 text-center space-y-1.5 shadow-lg">
       <p id="player-clue-meta" class="text-xs font-bold uppercase tracking-widest text-amber-300">Waiting for Host</p>
       <p id="player-clue-text" class="text-sm sm:text-base text-blue-100 font-medium leading-snug">
         The host will pick a clue on the main screen. Keep your thumb ready!
       </p>
     </section>
 
-    <!-- Giant Tactile Buzzer -->
-    <div class="flex-1 flex flex-col items-center justify-center py-4">
+    <!-- Giant Tactile Buzzer (Hidden during Final Jeopardy) -->
+    <div id="player-buzzer-container" class="flex-1 flex flex-col items-center justify-center py-4">
       <button
         id="btn-player-buzz"
         disabled
@@ -466,6 +576,82 @@
         <span id="buzzer-btn-sub" class="text-xs text-white/85 mt-1 font-medium">Waiting for clue</span>
       </button>
     </div>
+
+    <!-- Player Final Jeopardy Panel (Shown during Final Jeopardy) -->
+    <section id="player-final-panel" class="hidden flex-1 flex flex-col justify-center gap-4">
+      <div class="bg-slate-900/90 border-2 border-amber-400/50 rounded-3xl p-5 shadow-2xl space-y-4 text-center">
+        <span class="inline-block px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-widest">🏆 Final Jeopardy</span>
+        <div>
+          <p class="text-[11px] uppercase tracking-widest text-blue-300/80 font-bold">Category</p>
+          <h2 id="player-final-category" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 uppercase mt-0.5">Category</h2>
+        </div>
+
+        <!-- Ineligible (Negative Score) -->
+        <div id="player-final-ineligible" class="hidden bg-rose-950/60 border border-rose-500/40 rounded-2xl p-4 space-y-1">
+          <p class="text-rose-200 font-bold text-sm">Unable to Participate</p>
+          <p id="player-final-ineligible-msg" class="text-xs text-rose-200/80 leading-relaxed">
+            Players with a negative score cannot participate in Final Jeopardy.
+          </p>
+        </div>
+
+        <!-- Wager Input Form -->
+        <div id="player-final-wager-form" class="hidden space-y-3 text-left bg-slate-950/80 border border-blue-400/25 rounded-2xl p-4">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-blue-200 font-semibold">Your Wager:</span>
+            <span id="player-final-max-wager" class="text-amber-300 font-bold">Max: $0</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-amber-300 font-bold text-lg">$</span>
+            <input
+              id="input-player-final-wager"
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
+              class="flex-1 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-lg font-bold text-amber-300"
+            />
+          </div>
+          <p id="player-final-wager-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+          <button id="btn-player-lock-wager" class="w-full py-3 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+            🔒 Lock In Wager
+          </button>
+          <p class="text-[11px] text-slate-400 text-center">Once locked in, your wager cannot be changed.</p>
+        </div>
+
+        <!-- Wager Locked Confirmation -->
+        <div id="player-final-wager-locked" class="hidden bg-emerald-950/50 border border-emerald-400/40 rounded-2xl p-4 space-y-1">
+          <p class="text-emerald-300 font-extrabold text-sm uppercase tracking-wider">🔒 Wager Locked In</p>
+          <p id="player-final-locked-amount" class="font-display text-3xl font-bold text-amber-300">$0</p>
+          <p id="player-final-phase-msg" class="text-xs text-blue-100/85 pt-1">Waiting for host to reveal the Final Jeopardy clue on the main screen...</p>
+        </div>
+
+        <!-- Optional Written Answer Box during Clue Phase -->
+        <div id="player-final-answer-form" class="hidden space-y-2.5 text-left bg-slate-950/80 border border-indigo-400/30 rounded-2xl p-4">
+          <label for="input-player-final-answer" class="block text-xs font-bold uppercase tracking-wider text-indigo-200">
+            Write Your Answer (or answer aloud)
+          </label>
+          <input
+            id="input-player-final-answer"
+            type="text"
+            maxlength="120"
+            placeholder="What is...?"
+            class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-400 focus:outline-none px-3.5 py-2.5 text-sm text-white"
+          />
+          <button id="btn-player-submit-answer" class="w-full py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs uppercase tracking-wider transition">
+            Submit Answer
+          </button>
+        </div>
+
+        <!-- Submitted Answer Status -->
+        <div id="player-final-answer-submitted" class="hidden bg-indigo-950/60 border border-indigo-400/35 rounded-2xl p-3 text-xs text-indigo-100">
+          <span class="font-bold text-indigo-300">Your Answer:</span>
+          <span id="player-final-answer-text" class="ml-1 italic"></span>
+        </div>
+
+        <!-- Final Result Badge -->
+        <div id="player-final-result-box" class="hidden rounded-2xl p-4 border text-sm font-bold"></div>
+      </div>
+    </section>
 
     <!-- Mini Live Standings -->
     <section class="bg-slate-900/75 border border-blue-400/20 rounded-2xl p-3">
@@ -481,9 +667,11 @@
       <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Custom Board Builder</h2>
-          <p class="text-xs text-slate-400">Customize categories, clues, answers, values, and Daily Doubles.</p>
+          <p class="text-xs text-slate-400">Customize categories, clues, answers, values, Daily Doubles, Round 2, and Final Jeopardy.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-builder-lock-settings" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/45 text-amber-200 text-xs font-bold transition">🔒 Protect Board</button>
+          <button id="btn-builder-relock" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-amber-400/30 text-amber-200 text-xs font-bold transition">🙈 Hide &amp; Lock</button>
           <button id="btn-builder-import" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">📥 Import JSON</button>
           <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
           <button id="btn-builder-export" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">📤 Export JSON</button>
@@ -512,11 +700,71 @@
         </div>
       </div>
 
+      <!-- Round Tabs inside Builder -->
+      <div id="builder-round-tabs-bar" class="px-5 py-2.5 bg-slate-950/60 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="tab-builder-r1" class="px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition">Round 1</button>
+          <button id="tab-builder-r2" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition">Round 2 (2× + 2 DD)</button>
+          <button id="tab-builder-final" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition">🏆 Final Jeopardy</button>
+        </div>
+        <button id="btn-builder-gen-r2" class="hidden px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+          ⚡ Auto-Fill Round 2 (2× pts &amp; 2 DD)
+        </button>
+      </div>
+
       <!-- Scrollable Categories & Clues Editor -->
       <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <!-- Board Locked Privacy Screen -->
+        <div id="builder-lock-screen" class="hidden max-w-md mx-auto my-8 bg-slate-950/90 border-2 border-amber-400/50 rounded-3xl p-6 sm:p-8 text-center space-y-5 shadow-2xl">
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/15 border border-amber-400/40 flex items-center justify-center text-3xl">🔒</div>
+          <div class="space-y-1.5">
+            <h3 class="font-display text-2xl sm:text-3xl font-bold text-amber-300 uppercase tracking-wide">Questions &amp; Answers Hidden</h3>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              This board is protected so players don't accidentally see the clues. Enter the creator's Name and Passcode to unlock and edit.
+            </p>
+          </div>
+          <div class="space-y-3 text-left">
+            <div>
+              <label for="input-unlock-creator" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-1">Creator Name</label>
+              <input id="input-unlock-creator" type="text" placeholder="Enter creator name" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white" />
+            </div>
+            <div>
+              <label for="input-unlock-passcode" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-1">Passcode</label>
+              <input id="input-unlock-passcode" type="password" placeholder="Enter passcode" class="w-full rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-amber-300 font-mono" />
+            </div>
+            <p id="builder-unlock-error" class="hidden text-xs text-rose-400 font-semibold"></p>
+            <button id="btn-builder-unlock" class="w-full py-3 rounded-xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+              🔓 Unlock Board
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-400">
+            Want to build your own board instead? Click <strong>+ Blank Board</strong> above.
+          </p>
+        </div>
+
         <div id="builder-categories-container" class="space-y-5"></div>
 
-        <div class="flex justify-center pt-2 pb-4">
+        <!-- Final Jeopardy Editor Panel -->
+        <div id="builder-final-container" class="hidden max-w-2xl mx-auto bg-slate-900/90 border border-amber-400/35 rounded-3xl p-6 space-y-4">
+          <div>
+            <h3 class="font-display text-2xl font-bold text-amber-300 uppercase">Final Jeopardy Clue</h3>
+            <p class="text-xs text-slate-400 mt-1">Contestants see the category first to lock in their wagers, then the host reveals the clue.</p>
+          </div>
+          <div class="space-y-1.5">
+            <label for="builder-final-cat" class="block text-xs font-bold uppercase tracking-wider text-blue-200">Final Category</label>
+            <input id="builder-final-cat" type="text" placeholder="e.g. World History" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm font-bold text-white" />
+          </div>
+          <div class="space-y-1.5">
+            <label for="builder-final-q" class="block text-xs font-bold uppercase tracking-wider text-blue-200">Final Clue / Question</label>
+            <textarea id="builder-final-q" rows="3" placeholder="Enter the Final Jeopardy clue..." class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2.5 text-sm text-white"></textarea>
+          </div>
+          <div class="space-y-1.5">
+            <label for="builder-final-a" class="block text-xs font-bold uppercase tracking-wider text-emerald-300">Correct Answer</label>
+            <input id="builder-final-a" type="text" placeholder="What is...?" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm font-bold text-emerald-300" />
+          </div>
+        </div>
+
+        <div id="builder-add-cat-wrap" class="flex justify-center pt-2 pb-4">
           <button id="btn-builder-add-category" class="px-5 py-3 rounded-2xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/50 text-indigo-200 font-bold text-sm transition">
             + Add Category (Max 6)
           </button>
@@ -563,7 +811,7 @@
     const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-app";
 
     // =========================================================================
-    // 2. DEFAULT FAMILY TRIVIA BOARD
+    // 2. DEFAULT FAMILY TRIVIA BOARD (ROUND 1, ROUND 2, FINAL JEOPARDY)
     // =========================================================================
     function createDefaultBoard() {
       return {
@@ -619,71 +867,176 @@
               { value: 1000, question: "This mammal is the only one truly capable of sustained powered flight.", answer: "What is a bat?", dailyDouble: false }
             ]
           }
-        ]
+        ],
+        round2Categories: [
+          {
+            title: "World History",
+            clues: [
+              { value: 400, question: "In 1969, this astronaut became the first human to walk on the Moon.", answer: "Who is Neil Armstrong?", dailyDouble: false },
+              { value: 800, question: "This ancient wonder in Egypt is the oldest of the Seven Wonders of the Ancient World.", answer: "What is the Great Pyramid of Giza?", dailyDouble: false },
+              { value: 1200, question: "The Renaissance began in the 14th century in this European country.", answer: "What is Italy?", dailyDouble: true },
+              { value: 1600, question: "Signed in 1215, this English charter limited the power of the king.", answer: "What is the Magna Carta?", dailyDouble: false },
+              { value: 2000, question: "This massive wall in Germany fell in November 1989, symbolizing the end of the Cold War.", answer: "What is the Berlin Wall?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Music & Arts",
+            clues: [
+              { value: 400, question: "Leonardo da Vinci painted this famous portrait with a mysterious smile.", answer: "What is the Mona Lisa?", dailyDouble: false },
+              { value: 800, question: "A standard modern piano has this many black and white keys in total.", answer: "What is 88?", dailyDouble: false },
+              { value: 1200, question: "This British rock band from Liverpool featured John, Paul, George, and Ringo.", answer: "Who are The Beatles?", dailyDouble: false },
+              { value: 1600, question: "Vincent van Gogh painted this swirling night sky masterpiece in 1889.", answer: "What is The Starry Night?", dailyDouble: false },
+              { value: 2000, question: "This German composer wrote his famous Ninth Symphony after becoming completely deaf.", answer: "Who is Ludwig van Beethoven?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Sports & Games",
+            clues: [
+              { value: 400, question: "In basketball, a shot made from beyond the arc is worth this many points.", answer: "What is 3 points?", dailyDouble: false },
+              { value: 800, question: "In chess, this is the only piece that can jump over other pieces.", answer: "What is the knight?", dailyDouble: false },
+              { value: 1200, question: "This prestigious tennis tournament is played on grass courts in London each summer.", answer: "What is Wimbledon?", dailyDouble: false },
+              { value: 1600, question: "In bowling, knocking down all ten pins three times in a row is called this bird.", answer: "What is a turkey?", dailyDouble: true },
+              { value: 2000, question: "The Olympic Games originated in this ancient country nearly 3,000 years ago.", answer: "What is Greece?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Inventions & Tech",
+            clues: [
+              { value: 400, question: "Orville and Wilbur Wright made the first powered airplane flight in this state.", answer: "What is North Carolina?", dailyDouble: false },
+              { value: 800, question: "Alexander Graham Bell was awarded the first U.S. patent for this communication device in 1876.", answer: "What is the telephone?", dailyDouble: false },
+              { value: 1200, question: "In computing, 'CPU' stands for this three-word phrase.", answer: "What is Central Processing Unit?", dailyDouble: false },
+              { value: 1600, question: "Johannes Gutenberg revolutionized books in the 1400s by inventing this machine.", answer: "What is the printing press?", dailyDouble: false },
+              { value: 2000, question: "This British computer scientist invented the World Wide Web in 1989.", answer: "Who is Tim Berners-Lee?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Books & Myths",
+            clues: [
+              { value: 400, question: "In Greek mythology, this king of the gods wielded a thunderbolt from Mount Olympus.", answer: "Who is Zeus?", dailyDouble: false },
+              { value: 800, question: "J.K. Rowling wrote the seven-book fantasy series about this young wizard.", answer: "Who is Harry Potter?", dailyDouble: false },
+              { value: 1200, question: "This wooden puppet's nose grows longer every time he tells a lie.", answer: "Who is Pinocchio?", dailyDouble: false },
+              { value: 1600, question: "In J.R.R. Tolkien's 'The Hobbit', this is the name of the dragon guarding the treasure.", answer: "Who is Smaug?", dailyDouble: false },
+              { value: 2000, question: "William Shakespeare set 'Romeo and Juliet' in this Italian city.", answer: "What is Verona?", dailyDouble: false }
+            ]
+          }
+        ],
+        finalJeopardy: {
+          category: "World Landmarks",
+          question: "Built as a gift from France to the United States in 1886, its outer layer is made of copper that turned green over time.",
+          answer: "What is the Statue of Liberty?"
+        },
+        lock: null
       };
     }
 
     function createBlankBoard() {
+      const makeClues = (mult) => [200, 400, 600, 800, 1000].map((v) => ({
+        value: v * mult,
+        question: "",
+        answer: "",
+        dailyDouble: false
+      }));
       return {
-        name: "My Custom Trivia Board",
+        name: "My Custom Trivia",
         categories: [
-          {
-            title: "Category 1",
-            clues: [
-              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
-            ]
-          },
-          {
-            title: "Category 2",
-            clues: [
-              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
-            ]
-          },
-          {
-            title: "Category 3",
-            clues: [
-              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
-              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
-            ]
-          }
-        ]
+          { title: "Category 1", clues: makeClues(1) },
+          { title: "Category 2", clues: makeClues(1) },
+          { title: "Category 3", clues: makeClues(1) }
+        ],
+        round2Categories: [
+          { title: "Round 2 Cat 1", clues: makeClues(2) },
+          { title: "Round 2 Cat 2", clues: makeClues(2) },
+          { title: "Round 2 Cat 3", clues: makeClues(2) }
+        ],
+        finalJeopardy: {
+          category: "Final Category",
+          question: "Enter your Final Jeopardy clue here...",
+          answer: "What is the final answer?"
+        },
+        lock: null
       };
     }
 
+    // Deterministic hash for Creator Name + Passcode board privacy locks
+    function hashPasscode(creatorName, passcode) {
+      const normalized = `${String(creatorName || "").trim().toLowerCase()}::${String(passcode || "")}`;
+      let h1 = 0x811c9dc5;
+      let h2 = 0x01000193;
+      for (let i = 0; i < normalized.length; i++) {
+        const ch = normalized.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= (ch + i);
+        h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return `${(h1 >>> 0).toString(16)}_${(h2 >>> 0).toString(16)}`;
+    }
+
+    function getLockToken(lockObj) {
+      if (!lockObj || !lockObj.enabled || !lockObj.passcodeHash) return null;
+      return `${(lockObj.creatorName || "").trim().toLowerCase()}|${lockObj.passcodeHash}`;
+    }
+
+    // Generate Round 2 categories by doubling Round 1 points and assigning 2 Daily Doubles
+    function buildAutoRound2FromRound1(r1Categories) {
+      const cloned = JSON.parse(JSON.stringify(r1Categories || []));
+      const coords = [];
+      cloned.forEach((cat, cIdx) => {
+        (cat.clues || []).forEach((clue, qIdx) => {
+          clue.value = (Number(clue.value) || 200) * 2;
+          clue.dailyDouble = false;
+          coords.push([cIdx, qIdx]);
+        });
+      });
+      // Pick 2 distinct Daily Double spots (preferring middle/lower rows)
+      const preferred = coords.filter(([, qIdx]) => qIdx >= 1);
+      const pool = preferred.length >= 2 ? preferred : coords;
+      for (let i = 0; i < 2 && pool.length > 0; i++) {
+        const pickIdx = Math.floor(Math.random() * pool.length);
+        const [cIdx, qIdx] = pool.splice(pickIdx, 1)[0];
+        cloned[cIdx].clues[qIdx].dailyDouble = true;
+      }
+      return cloned;
+    }
+
     // =========================================================================
-    // 3. APP STATE
+    // 3. APPLICATION STATE
     // =========================================================================
-    let db = null;
+    let firebaseApp = null;
     let auth = null;
+    let db = null;
     let currentUser = null;
     let currentRole = null; // "host" | "player" | null
     let currentRoomCode = null;
     let roomData = null;
-    let unsubscribeRoom = null;
-    let unsubscribeSavedBoards = null;
+    let roomUnsubscribe = null;
+    let savedBoardsUnsubscribe = null;
     let savedBoards = [];
-    let soundMuted = false;
-    let audioCtx = null;
-    let lastBuzzedUid = null;
-    let lastBuzzerState = null;
+    let isMuted = false;
+    let buzzInFlight = false;
+    let lastKnownBuzzerState = null;
 
     // Builder draft state
     let builderDraft = createDefaultBoard();
     let builderSelectedId = "";
     let builderOpenedFromHost = false;
+    let builderActiveTab = "r1"; // "r1" | "r2" | "final"
+    const unlockedBoardTokens = new Set();
+
+    function isDraftLocked() {
+      const token = getLockToken(builderDraft?.lock);
+      if (!token) return false;
+      return !unlockedBoardTokens.has(token);
+    }
 
     // =========================================================================
     // 4. WEB AUDIO SYNTHESIZED SOUND EFFECTS (ZERO EXTERNAL URLS)
     // =========================================================================
+    let audioCtx = null;
     function getAudioContext() {
       if (!audioCtx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) audioCtx = new AudioCtx();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === "suspended") {
         audioCtx.resume().catch(() => {});
@@ -692,46 +1045,53 @@
     }
 
     function playSound(type) {
-      if (soundMuted) return;
+      if (isMuted) return;
       const ctx = getAudioContext();
       if (!ctx) return;
 
       const now = ctx.currentTime;
-      const playTone = (freq, startOffset, duration, wave = "sine", gainVal = 0.16) => {
+      const playTone = (freq, start, duration, wave = "sine", vol = 0.16) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = wave;
-        osc.frequency.setValueAtTime(freq, now + startOffset);
-        gain.gain.setValueAtTime(0.001, now + startOffset);
-        gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.0001, now + start);
+        gain.gain.exponentialRampToValueAtTime(vol, now + start + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + start + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now + startOffset);
-        osc.stop(now + startOffset + duration + 0.02);
+        osc.start(now + start);
+        osc.stop(now + start + duration + 0.02);
       };
 
-      if (type === "unlock") {
-        playTone(587.33, 0, 0.12, "triangle", 0.15);
-        playTone(880, 0.08, 0.18, "triangle", 0.16);
-      } else if (type === "buzz") {
-        playTone(523.25, 0, 0.14, "sawtooth", 0.14);
-        playTone(783.99, 0.06, 0.22, "square", 0.12);
-      } else if (type === "correct") {
-        playTone(523.25, 0, 0.12, "triangle", 0.18);
-        playTone(659.25, 0.1, 0.12, "triangle", 0.18);
-        playTone(783.99, 0.2, 0.24, "triangle", 0.2);
-      } else if (type === "incorrect") {
-        playTone(220, 0, 0.18, "sawtooth", 0.16);
-        playTone(174.61, 0.15, 0.28, "sawtooth", 0.16);
-      } else if (type === "dailyDouble") {
-        playTone(523.25, 0, 0.1, "square", 0.12);
-        playTone(659.25, 0.09, 0.1, "square", 0.12);
-        playTone(783.99, 0.18, 0.1, "square", 0.12);
-        playTone(1046.5, 0.27, 0.3, "square", 0.15);
-      } else if (type === "join") {
-        playTone(660, 0, 0.1, "sine", 0.12);
-        playTone(880, 0.09, 0.14, "sine", 0.12);
+      switch (type) {
+        case "buzz":
+          playTone(587.33, 0, 0.12, "triangle", 0.22);
+          playTone(880, 0.09, 0.25, "triangle", 0.24);
+          break;
+        case "unlock":
+          playTone(523.25, 0, 0.1, "sine", 0.15);
+          playTone(659.25, 0.08, 0.16, "sine", 0.18);
+          break;
+        case "correct":
+          playTone(523.25, 0, 0.12, "triangle", 0.2);
+          playTone(659.25, 0.1, 0.12, "triangle", 0.2);
+          playTone(783.99, 0.2, 0.28, "triangle", 0.22);
+          break;
+        case "incorrect":
+          playTone(220, 0, 0.18, "sawtooth", 0.14);
+          playTone(164.81, 0.16, 0.3, "sawtooth", 0.15);
+          break;
+        case "dailyDouble":
+          playTone(440, 0, 0.1, "square", 0.12);
+          playTone(554.37, 0.1, 0.1, "square", 0.12);
+          playTone(659.25, 0.2, 0.1, "square", 0.12);
+          playTone(880, 0.3, 0.35, "square", 0.15);
+          break;
+        case "join":
+          playTone(659.25, 0, 0.12, "sine", 0.14);
+          playTone(987.77, 0.09, 0.18, "sine", 0.14);
+          break;
       }
     }
 
@@ -739,32 +1099,32 @@
       document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
         const icon = btn.querySelector(".sound-icon");
         const label = btn.querySelector(".sound-label");
-        if (icon) icon.textContent = soundMuted ? "🔇" : "🔊";
-        if (label) label.textContent = soundMuted ? "Muted" : "Sound On";
+        if (icon) icon.textContent = isMuted ? "🔇" : "🔊";
+        if (label) label.textContent = isMuted ? "Muted" : "Sound On";
       });
     }
 
     document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        soundMuted = !soundMuted;
+        isMuted = !isMuted;
         updateSoundButtons();
-        if (!soundMuted) playSound("join");
+        if (!isMuted) playSound("join");
       });
     });
 
     // =========================================================================
-    // 5. UI HELPERS: TOASTS, CONFIRM MODAL, VIEW SWITCHING
+    // 5. UI HELPERS (TOASTS, CONFIRM MODAL, VIEW SWITCHER, FORMATTING)
     // =========================================================================
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const toast = document.createElement("div");
-      const palette = {
+      const styles = {
         info: "bg-slate-900/95 border-blue-400/50 text-blue-100",
         success: "bg-emerald-950/95 border-emerald-400/60 text-emerald-100",
-        error: "bg-rose-950/95 border-rose-400/60 text-rose-100",
-        warn: "bg-amber-950/95 border-amber-400/60 text-amber-100"
+        warn: "bg-amber-950/95 border-amber-400/60 text-amber-100",
+        error: "bg-rose-950/95 border-rose-500/60 text-rose-100"
       };
-      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold animate-modal ${palette[type] || palette.info}`;
+      toast.className = `pointer-events-auto animate-modal border rounded-2xl px-4 py-3 text-xs sm:text-sm font-semibold shadow-2xl ${styles[type] || styles.info}`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -774,33 +1134,39 @@
       }, 3200);
     }
 
-    let confirmResolver = null;
-    function showConfirm(title, message, okLabel = "Confirm") {
+    function showConfirm(title, message) {
       return new Promise((resolve) => {
-        confirmResolver = resolve;
+        const modal = document.getElementById("modal-confirm");
         document.getElementById("confirm-title").textContent = title;
         document.getElementById("confirm-message").textContent = message;
-        document.getElementById("confirm-ok-btn").textContent = okLabel;
-        document.getElementById("modal-confirm").classList.remove("hidden");
+        modal.classList.remove("hidden");
+
+        const okBtn = document.getElementById("confirm-ok-btn");
+        const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
       });
     }
 
-    function closeConfirm(result) {
-      document.getElementById("modal-confirm").classList.add("hidden");
-      if (confirmResolver) {
-        const res = confirmResolver;
-        confirmResolver = null;
-        res(result);
-      }
+    function showView(viewId) {
+      ["view-lobby", "view-host", "view-player"].forEach((id) => {
+        document.getElementById(id).classList.toggle("hidden", id !== viewId);
+      });
     }
 
-    document.getElementById("confirm-cancel-btn").addEventListener("click", () => closeConfirm(false));
-    document.getElementById("confirm-ok-btn").addEventListener("click", () => closeConfirm(true));
-
-    function switchView(viewName) {
-      document.getElementById("view-lobby").classList.toggle("hidden", viewName !== "lobby");
-      document.getElementById("view-host").classList.toggle("hidden", viewName !== "host");
-      document.getElementById("view-player").classList.toggle("hidden", viewName !== "player");
+    function formatCurrency(val) {
+      const n = Number(val) || 0;
+      return n < 0 ? `-$${Math.abs(n).toLocaleString()}` : `$${n.toLocaleString()}`;
     }
 
     function escapeHtml(str) {
@@ -811,30 +1177,21 @@
         .replace(/"/g, "&quot;");
     }
 
-    function formatMoney(amount) {
-      const n = Number(amount) || 0;
-      return n < 0 ? `-$${Math.abs(n).toLocaleString()}` : `$${n.toLocaleString()}`;
-    }
-
     function generateRoomCode() {
-      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
       let code = "";
       for (let i = 0; i < 4; i++) {
-        code += letters[Math.floor(Math.random() * letters.length)];
+        code += chars[Math.floor(Math.random() * chars.length)];
       }
       return code;
     }
 
     function roomDocRef(code) {
-      return doc(db, "artifacts", appId, "public", "data", "jeopardyRooms", code.toUpperCase());
-    }
-
-    function userBoardsColRef(uid) {
-      return collection(db, "artifacts", appId, "users", uid, "customBoards");
+      return doc(db, "artifacts", appId, "public", "data", "jeopardyRooms", code);
     }
 
     // =========================================================================
-    // 6. FIREBASE INITIALIZATION & AUTH
+    // 6. FIREBASE INITIALIZATION & REAL-TIME SYNC SETUP
     // =========================================================================
     function resolveFirebaseConfig(overrideConfig = null) {
       if (overrideConfig && overrideConfig.apiKey && overrideConfig.projectId) {
@@ -844,10 +1201,15 @@
         try {
           const parsed = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
           if (parsed && parsed.apiKey && parsed.projectId) return parsed;
-        } catch (err) {
-          console.warn("Could not parse __firebase_config:", err);
-        }
+        } catch (_) {}
       }
+      try {
+        const stored = localStorage.getItem("family_jeopardy_firebase_config");
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        }
+      } catch (_) {}
       if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
         return MANUAL_FIREBASE_CONFIG;
       }
@@ -855,79 +1217,63 @@
     }
 
     async function initFirebase(overrideConfig = null) {
-      const statusText = document.getElementById("auth-status-text");
+      const statusEl = document.getElementById("auth-status-text");
       const setupBtn = document.getElementById("btn-open-setup");
       const hostBtn = document.getElementById("btn-host-game");
       const joinBtn = document.getElementById("btn-join-game");
-      const hostLabel = document.getElementById("host-btn-label");
-      const joinLabel = document.getElementById("join-btn-label");
 
-      const firebaseConfig = resolveFirebaseConfig(overrideConfig);
-      if (!firebaseConfig) {
-        statusText.textContent = "Multiplayer offline: Firebase configuration is not set yet.";
-        statusText.className = "text-amber-300 font-semibold";
+      const config = resolveFirebaseConfig(overrideConfig);
+      if (!config) {
+        statusEl.textContent = "Multiplayer backend not configured on this device yet.";
         setupBtn.classList.remove("hidden");
-        hostBtn.disabled = true;
-        joinBtn.disabled = true;
-        hostLabel.textContent = "Setup Required";
-        joinLabel.textContent = "Setup Required";
-        return false;
+        document.getElementById("host-btn-label").textContent = "Setup Required";
+        document.getElementById("join-btn-label").textContent = "Setup Required";
+        return;
       }
 
-      statusText.textContent = "Connecting to live multiplayer...";
-      statusText.className = "text-blue-300/80";
-
       try {
-        const appName = overrideConfig ? `custom-app-${Date.now()}` : "[DEFAULT]";
-        const app = overrideConfig ? initializeApp(firebaseConfig, appName) : initializeApp(firebaseConfig);
-        auth = getAuth(app);
+        statusEl.textContent = "Connecting to live multiplayer...";
+        firebaseApp = initializeApp(config, `jeopardy_${Date.now()}`);
+        auth = getAuth(firebaseApp);
 
-        // Force HTTP long-polling so Wi-Fi routers, mobile Safari, or proxies
-        // cannot buffer WebChannel streams and delay buzzer updates by one event.
+        // Force long polling so mobile Safari / Wi-Fi routers never buffer buzzer state updates
         try {
-          db = initializeFirestore(app, {
-            experimentalForceLongPolling: true
-          });
-        } catch {
-          db = getFirestore(app);
+          db = initializeFirestore(firebaseApp, { experimentalForceLongPolling: true });
+        } catch (_) {
+          db = getFirestore(firebaseApp);
         }
 
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token && !overrideConfig) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          try {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } catch (_) {
+            await signInAnonymously(auth);
+          }
         } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+          await signInAnonymously(auth);
         }
 
-        statusText.textContent = "● Live Multiplayer Ready";
-        statusText.className = "text-emerald-400 font-semibold";
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error("Anonymous sign-in did not return a user.");
+
+        statusEl.textContent = "● Connected — Ready for live multiplayer!";
+        statusEl.className = "text-emerald-300 font-semibold";
         setupBtn.classList.add("hidden");
         document.getElementById("user-id-display").textContent = `Session ID: ${currentUser.uid}`;
 
         hostBtn.disabled = false;
         joinBtn.disabled = false;
-        hostLabel.textContent = "Start Hosting";
-        joinLabel.textContent = "Join Room";
+        document.getElementById("host-btn-label").textContent = "Create Room & Host";
+        document.getElementById("join-btn-label").textContent = "Join Game";
 
         subscribeSavedBoards();
-        return true;
       } catch (err) {
         console.error("Firebase init failed:", err);
-        let hint = err.message || "Unknown error";
-        if (err.code === "auth/unauthorized-domain") {
-          hint = `Domain "${window.location.hostname}" is not authorized in Firebase Authentication → Settings → Authorized domains.`;
-        } else if (err.code === "auth/operation-not-allowed") {
-          hint = "Enable Anonymous sign-in under Firebase Authentication → Sign-in method.";
-        }
-        statusText.textContent = `Connection failed: ${hint}`;
-        statusText.className = "text-rose-400 font-semibold";
+        statusEl.textContent = `Multiplayer error: ${err.message || err}`;
+        statusEl.className = "text-rose-300 font-semibold";
         setupBtn.classList.remove("hidden");
-        hostBtn.disabled = true;
-        joinBtn.disabled = true;
-        hostLabel.textContent = "Offline";
-        joinLabel.textContent = "Offline";
-        return false;
+        document.getElementById("host-btn-label").textContent = "Connection Error";
+        document.getElementById("join-btn-label").textContent = "Connection Error";
       }
     }
 
@@ -939,53 +1285,47 @@
     });
     document.getElementById("btn-close-setup").addEventListener("click", () => setupModal.classList.add("hidden"));
     document.getElementById("btn-cancel-setup").addEventListener("click", () => setupModal.classList.add("hidden"));
-
     document.getElementById("btn-apply-firebase-config").addEventListener("click", async () => {
       const raw = document.getElementById("input-firebase-config").value.trim();
       const errEl = document.getElementById("setup-config-error");
       errEl.classList.add("hidden");
-
       try {
-        // Allow pasting either pure JSON or JS object snippet from Firebase console
-        let cleaned = raw
-          .replace(/^const\s+firebaseConfig\s*=\s*/i, "")
-          .replace(/;\s*$/, "");
-        // Quote unquoted keys if pasted as JS object literal
-        cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
-        // Remove trailing commas
-        cleaned = cleaned.replace(/,\s*([}\]])/g, "$1");
+        // Support both raw JSON and JS object literals copied directly from Firebase Console
+        let cleaned = raw.replace(/^const\s+firebaseConfig\s*=\s*/, "").replace(/;\s*$/, "");
+        cleaned = cleaned.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":').replace(/'/g, '"').replace(/,\s*}/g, "}");
         const parsed = JSON.parse(cleaned);
         if (!parsed.apiKey || !parsed.projectId) {
-          throw new Error("Config must include at least apiKey and projectId.");
+          throw new Error("Missing apiKey or projectId.");
         }
-        const ok = await initFirebase(parsed);
-        if (ok) {
-          setupModal.classList.add("hidden");
-          showToast("Connected to Firebase multiplayer!", "success");
-        }
+        try {
+          localStorage.setItem("family_jeopardy_firebase_config", JSON.stringify(parsed));
+        } catch (_) {}
+        setupModal.classList.add("hidden");
+        await initFirebase(parsed);
       } catch (err) {
-        errEl.textContent = "Could not parse config: " + err.message;
+        errEl.textContent = "Could not parse firebaseConfig: " + err.message;
         errEl.classList.remove("hidden");
       }
     });
 
     // =========================================================================
-    // 7. SAVED BOARDS SUBSCRIPTION (PRIVATE USER COLLECTION)
+    // 7. SAVED CUSTOM BOARDS (FIRESTORE)
     // =========================================================================
     function subscribeSavedBoards() {
-      if (!currentUser || !db) return;
-      if (unsubscribeSavedBoards) unsubscribeSavedBoards();
+      if (!db || !currentUser) return;
+      if (savedBoardsUnsubscribe) savedBoardsUnsubscribe();
 
-      unsubscribeSavedBoards = onSnapshot(
-        userBoardsColRef(currentUser.uid),
-        (snapshot) => {
-          savedBoards = snapshot.docs
-            .map((d) => ({ id: d.id, ...d.data() }))
-            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      const colRef = collection(db, "artifacts", appId, "users", currentUser.uid, "customBoards");
+      savedBoardsUnsubscribe = onSnapshot(
+        colRef,
+        (snap) => {
+          savedBoards = [];
+          snap.forEach((d) => savedBoards.push({ id: d.id, ...d.data() }));
+          savedBoards.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
           refreshBoardSelectors();
         },
         (err) => {
-          console.warn("Saved boards listener warning:", err);
+          console.warn("Saved boards listener error:", err);
         }
       );
     }
@@ -997,7 +1337,7 @@
       savedBoards.forEach((b) => {
         const opt = document.createElement("option");
         opt.value = b.id;
-        opt.textContent = `Custom: ${b.name || "Untitled Board"}`;
+        opt.textContent = `${b.lock?.enabled ? "🔒 " : ""}${b.name || "Untitled Board"}`;
         hostSelect.appendChild(opt);
       });
       if ([...hostSelect.options].some((o) => o.value === prevHostVal)) {
@@ -1009,109 +1349,87 @@
       savedBoards.forEach((b) => {
         const opt = document.createElement("option");
         opt.value = b.id;
-        opt.textContent = b.name || "Untitled Board";
+        opt.textContent = `${b.lock?.enabled ? "🔒 " : ""}${b.name || "Untitled Board"}`;
         builderSelect.appendChild(opt);
       });
       builderSelect.value = builderSelectedId;
-      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId);
+      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId || isDraftLocked());
     }
 
     // =========================================================================
-    // 8. HOSTING & JOINING ROOMS
+    // 8. ROOM CREATION (HOST) & JOINING (PLAYER)
     // =========================================================================
-    function subscribeToRoom(code) {
-      if (unsubscribeRoom) unsubscribeRoom();
-      currentRoomCode = code.toUpperCase();
-
-      unsubscribeRoom = onSnapshot(
-        roomDocRef(currentRoomCode),
-        (snap) => {
-          if (!snap.exists()) {
-            showToast("The host closed this game room.", "warn");
-            leaveRoom();
-            return;
-          }
-          const prevData = roomData;
-          roomData = snap.data();
-
-          // Audio cues on state transitions
-          if (roomData.buzzedPlayerUid && roomData.buzzedPlayerUid !== lastBuzzedUid) {
-            playSound("buzz");
-          }
-          if (currentRole === "player" && roomData.buzzerState === "open" && lastBuzzerState !== "open") {
-            playSound("unlock");
-          }
-          lastBuzzedUid = roomData.buzzedPlayerUid || null;
-          lastBuzzerState = roomData.buzzerState || null;
-
-          if (currentRole === "host") {
-            if (prevData && Object.keys(roomData.players || {}).length > Object.keys(prevData.players || {}).length) {
-              playSound("join");
-            }
-            renderHostView();
-          } else if (currentRole === "player") {
-            renderPlayerView();
-          }
-        },
-        (err) => {
-          console.error("Room snapshot error:", err);
-          showToast("Live sync error: " + err.message, "error");
+    function getRoomCategories(roundNum = null) {
+      if (!roomData) return [];
+      const r = roundNum ?? (roomData.currentRound === 2 ? 2 : 1);
+      try {
+        if (r === 2) {
+          if (roomData.round2CategoriesJson) return JSON.parse(roomData.round2CategoriesJson);
+          const r1 = JSON.parse(roomData.categoriesJson || "[]");
+          return buildAutoRound2FromRound1(r1);
         }
-      );
+        return JSON.parse(roomData.categoriesJson || "[]");
+      } catch (_) {
+        return [];
+      }
     }
 
     document.getElementById("btn-host-game").addEventListener("click", async () => {
       if (!currentUser || !db) return;
       getAudioContext();
 
-      const selectedBoardId = document.getElementById("select-host-board").value;
+      const selectedId = document.getElementById("select-host-board").value;
       let boardToUse = createDefaultBoard();
-      if (selectedBoardId !== "__default__") {
-        const found = savedBoards.find((b) => b.id === selectedBoardId);
+      if (selectedId && selectedId !== "__default__") {
+        const found = savedBoards.find((b) => b.id === selectedId);
         if (found) {
           boardToUse = {
             name: found.name || "Custom Trivia",
-            categories: JSON.parse(JSON.stringify(found.categories || []))
+            categories: JSON.parse(JSON.stringify(found.categories || [])),
+            round2Categories: found.round2Categories ? JSON.parse(JSON.stringify(found.round2Categories)) : null,
+            finalJeopardy: found.finalJeopardy ? JSON.parse(JSON.stringify(found.finalJeopardy)) : createDefaultBoard().finalJeopardy,
+            lock: found.lock ? JSON.parse(JSON.stringify(found.lock)) : null
           };
         }
       }
 
-      const hostBtn = document.getElementById("btn-host-game");
-      hostBtn.disabled = true;
+      const r2Cats = Array.isArray(boardToUse.round2Categories) && boardToUse.round2Categories.length > 0
+        ? boardToUse.round2Categories
+        : buildAutoRound2FromRound1(boardToUse.categories);
 
+      const code = generateRoomCode();
       try {
-        let code = generateRoomCode();
-        // Ensure code is fresh
-        const existing = await getDoc(roomDocRef(code));
-        if (existing.exists()) code = generateRoomCode();
-
         const initialRoom = {
           roomCode: code,
           hostUid: currentUser.uid,
           boardName: boardToUse.name || "Family Jeopardy!",
+          boardLock: boardToUse.lock || null,
+          currentRound: 1, // 1 | 2 | "final"
           categoriesJson: JSON.stringify(boardToUse.categories),
+          round2CategoriesJson: JSON.stringify(r2Cats),
+          finalJeopardy: boardToUse.finalJeopardy || createDefaultBoard().finalJeopardy,
           usedClues: {},
+          usedCluesR2: {},
           activeClue: null,
-          buzzerState: "idle", // idle | locked | open | buzzed
+          buzzerState: "idle", // "idle" | "locked" | "open" | "buzzed"
           buzzedPlayerUid: null,
           buzzedPlayerName: null,
           lockedOutUids: [],
           players: {},
+          finalState: null,
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
 
         await setDoc(roomDocRef(code), initialRoom);
         currentRole = "host";
-        roomData = initialRoom;
-        switchView("host");
+        currentRoomCode = code;
         subscribeToRoom(code);
-        showToast(`Room ${code} is live! Share the code with your family.`, "success");
+        showView("view-host");
+        playSound("join");
+        showToast(`Room ${code} created! Share the code with your family.`, "success");
       } catch (err) {
-        console.error("Host room creation error:", err);
         showToast("Could not create room: " + err.message, "error");
-      } finally {
-        hostBtn.disabled = false;
       }
     });
 
@@ -1119,299 +1437,396 @@
       if (!currentUser || !db) return;
       getAudioContext();
 
-      const nameInput = document.getElementById("input-player-name");
-      const codeInput = document.getElementById("input-room-code");
-      const playerName = nameInput.value.trim();
-      const code = codeInput.value.trim().toUpperCase();
+      const name = document.getElementById("input-player-name").value.trim();
+      const code = document.getElementById("input-room-code").value.trim().toUpperCase();
 
-      if (!playerName) {
-        showToast("Please enter your name first.", "warn");
-        nameInput.focus();
+      if (!name) {
+        showToast("Please enter your name first!", "warn");
+        document.getElementById("input-player-name").focus();
         return;
       }
       if (code.length !== 4) {
-        showToast("Enter the 4-letter Room Code shown on the host screen.", "warn");
-        codeInput.focus();
+        showToast("Please enter the 4-letter Room Code.", "warn");
+        document.getElementById("input-room-code").focus();
         return;
       }
-
-      const joinBtn = document.getElementById("btn-join-game");
-      joinBtn.disabled = true;
 
       try {
         const ref = roomDocRef(code);
         const snap = await getDoc(ref);
         if (!snap.exists()) {
-          showToast(`Room "${code}" not found. Check the code and try again.`, "error");
+          showToast(`Room "${code}" was not found. Double-check the code!`, "error");
           return;
         }
 
-        const data = snap.data();
-        const existingPlayer = data.players?.[currentUser.uid];
+        const existing = snap.data();
+        const existingScore = existing.players?.[currentUser.uid]?.score ?? 0;
+
         await updateDoc(ref, {
           [`players.${currentUser.uid}`]: {
-            uid: currentUser.uid,
-            name: playerName,
-            score: existingPlayer ? existingPlayer.score : 0,
-            joinedAt: existingPlayer ? existingPlayer.joinedAt : Date.now()
+            name,
+            score: existingScore,
+            joinedAt: Date.now()
           },
           updatedAt: Date.now()
         });
 
         currentRole = "player";
-        playSound("join");
-        switchView("player");
+        currentRoomCode = code;
         subscribeToRoom(code);
-        showToast(`Joined Room ${code} as ${playerName}!`, "success");
+        showView("view-player");
+        playSound("join");
+        showToast(`Joined Room ${code} as ${name}!`, "success");
       } catch (err) {
-        console.error("Join room error:", err);
         showToast("Could not join room: " + err.message, "error");
-      } finally {
-        joinBtn.disabled = false;
       }
     });
 
-    function leaveRoom() {
-      if (unsubscribeRoom) {
-        unsubscribeRoom();
-        unsubscribeRoom = null;
+    // Enter key convenience on lobby inputs
+    document.getElementById("input-room-code").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") document.getElementById("btn-join-game").click();
+    });
+
+    // Subscribe to live room document
+    function subscribeToRoom(code) {
+      if (roomUnsubscribe) roomUnsubscribe();
+      lastKnownBuzzerState = null;
+
+      roomUnsubscribe = onSnapshot(
+        roomDocRef(code),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast("The host closed this room.", "warn");
+            leaveCurrentRoom(false);
+            return;
+          }
+          roomData = snap.data();
+
+          // Play buzzer sound cues on state transitions
+          if (lastKnownBuzzerState !== roomData.buzzerState) {
+            if (roomData.buzzerState === "open") playSound("unlock");
+            if (roomData.buzzerState === "buzzed") playSound("buzz");
+            lastKnownBuzzerState = roomData.buzzerState;
+          }
+
+          if (currentRole === "host") {
+            renderHostView();
+          } else if (currentRole === "player") {
+            renderPlayerView();
+          }
+        },
+        (err) => {
+          console.error("Room listener error:", err);
+          showToast("Connection hiccup — retrying sync...", "warn");
+        }
+      );
+    }
+
+    // Phone wake-up / tab return instant re-sync
+    document.addEventListener("visibilitychange", async () => {
+      if (document.visibilityState === "visible" && currentRoomCode && db) {
+        try {
+          const snap = await getDoc(roomDocRef(currentRoomCode));
+          if (snap.exists()) {
+            roomData = snap.data();
+            if (currentRole === "host") renderHostView();
+            else if (currentRole === "player") renderPlayerView();
+          }
+        } catch (_) {}
+      }
+    });
+
+    function leaveCurrentRoom(showMsg = true) {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
       }
       currentRole = null;
       currentRoomCode = null;
       roomData = null;
-      lastBuzzedUid = null;
-      lastBuzzerState = null;
       document.getElementById("modal-clue").classList.add("hidden");
-      switchView("lobby");
+      document.getElementById("modal-final-host").classList.add("hidden");
+      showView("view-lobby");
+      if (showMsg) showToast("Returned to lobby.", "info");
     }
-
-    document.getElementById("btn-host-leave").addEventListener("click", async () => {
-      const ok = await showConfirm("Exit Host Screen?", "Leave this game room and return to the main lobby?", "Exit Room");
-      if (ok) leaveRoom();
-    });
-
-    document.getElementById("btn-player-leave").addEventListener("click", async () => {
-      const ok = await showConfirm("Leave Game?", "Disconnect your buzzer and return to the lobby?", "Leave");
-      if (ok) leaveRoom();
-    });
-
-    // Copy Room Code using execCommand for iframe + browser compatibility
-    document.getElementById("btn-copy-code").addEventListener("click", () => {
-      if (!currentRoomCode) return;
-      const temp = document.createElement("textarea");
-      temp.value = currentRoomCode;
-      temp.style.position = "fixed";
-      temp.style.opacity = "0";
-      document.body.appendChild(temp);
-      temp.select();
-      try {
-        document.execCommand("copy");
-        showToast(`Copied Room Code: ${currentRoomCode}`, "success");
-      } catch {
-        showToast(`Room Code: ${currentRoomCode}`, "info");
-      }
-      temp.remove();
-    });
 
     // =========================================================================
     // 9. HOST VIEW RENDERING & GAMEPLAY CONTROLS
     // =========================================================================
-    function getRoomCategories() {
-      if (!roomData?.categoriesJson) return [];
-      try {
-        return JSON.parse(roomData.categoriesJson);
-      } catch {
-        return [];
-      }
-    }
-
     function renderHostView() {
       if (!roomData) return;
+
+      const isR2 = roomData.currentRound === 2;
+      const isFinal = roomData.currentRound === "final";
+
       document.getElementById("host-board-title").textContent = roomData.boardName || "Family Jeopardy!";
       document.getElementById("host-room-code").textContent = roomData.roomCode || currentRoomCode;
 
-      const categories = getRoomCategories();
+      const roundBadge = document.getElementById("host-round-badge");
+      const r2Btn = document.getElementById("btn-host-round2");
+      if (isFinal) {
+        roundBadge.textContent = "Final Jeopardy";
+        roundBadge.className = "px-2.5 py-1 rounded-lg bg-purple-700 border border-purple-300/60 text-white text-xs font-extrabold uppercase tracking-wider";
+      } else if (isR2) {
+        roundBadge.textContent = "Round 2 (2×)";
+        roundBadge.className = "px-2.5 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider";
+        r2Btn.textContent = "↩ Back to Round 1";
+      } else {
+        roundBadge.textContent = "Round 1";
+        roundBadge.className = "px-2.5 py-1 rounded-lg bg-blue-900/90 border border-blue-400/40 text-blue-100 text-xs font-extrabold uppercase tracking-wider";
+        r2Btn.textContent = "⚡ Round 2 (2×)";
+      }
+
+      renderHostBoardGrid();
+      renderHostScoreboard();
+
+      if (isFinal) {
+        document.getElementById("modal-clue").classList.add("hidden");
+        renderHostFinalModal();
+      } else {
+        document.getElementById("modal-final-host").classList.add("hidden");
+        renderHostClueModal();
+      }
+    }
+
+    function renderHostBoardGrid() {
       const grid = document.getElementById("host-board-grid");
-      const numCols = Math.max(1, categories.length);
+      const isR2 = roomData.currentRound === 2;
+      const categories = getRoomCategories(isR2 ? 2 : 1);
+      const usedMap = isR2 ? (roomData.usedCluesR2 || {}) : (roomData.usedClues || {});
+
+      if (!categories.length) {
+        grid.innerHTML = `<p class="text-center text-slate-400 py-12">No categories configured. Click Edit Board to add clues.</p>`;
+        return;
+      }
+
+      const numCols = categories.length;
+      const maxRows = Math.max(...categories.map((c) => (c.clues || []).length), 1);
+
       grid.style.gridTemplateColumns = `repeat(${numCols}, minmax(0, 1fr))`;
-
-      const maxRows = categories.reduce((max, cat) => Math.max(max, (cat.clues || []).length), 0);
-      const usedClues = roomData.usedClues || {};
-
       let html = "";
-      // Category Headers
+
+      // Category headers
       categories.forEach((cat) => {
         html += `
-          <div class="jeopardy-header-cell rounded-xl sm:rounded-2xl p-2 sm:p-3.5 min-h-[64px] sm:min-h-[82px] flex items-center justify-center text-center">
-            <span class="font-display text-xs sm:text-base md:text-lg font-bold uppercase text-white leading-tight break-words">
-              ${escapeHtml(cat.title || "Category")}
-            </span>
+          <div class="jeopardy-header-cell rounded-xl sm:rounded-2xl p-2 sm:p-3.5 flex items-center justify-center text-center min-h-[64px] sm:min-h-[82px]">
+            <span class="font-display text-xs sm:text-base md:text-lg font-bold uppercase text-white leading-tight break-words">${escapeHtml(cat.title || "Category")}</span>
           </div>
         `;
       });
 
-      // Clue Tiles row by row
-      for (let r = 0; r < maxRows; r++) {
-        for (let c = 0; c < categories.length; c++) {
-          const clue = categories[c].clues?.[r];
-          const clueKey = `${c}_${r}`;
+      // Clue tiles row by row
+      for (let qIdx = 0; qIdx < maxRows; qIdx++) {
+        for (let cIdx = 0; cIdx < numCols; cIdx++) {
+          const clue = categories[cIdx]?.clues?.[qIdx];
+          const key = `${cIdx}-${qIdx}`;
           if (!clue) {
-            html += `<div class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] opacity-30"></div>`;
-          } else if (usedClues[clueKey]) {
-            html += `
-              <button disabled class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] flex items-center justify-center cursor-default">
-                <span class="text-slate-600 text-xs font-bold">—</span>
-              </button>
-            `;
+            html += `<div class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[60px] sm:min-h-[84px]"></div>`;
+          } else if (usedMap[key]) {
+            html += `<button disabled class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[60px] sm:min-h-[84px] flex items-center justify-center text-slate-600 font-display text-lg sm:text-2xl">—</button>`;
           } else {
             html += `
               <button
-                data-cat="${c}"
-                data-row="${r}"
-                class="clue-tile-btn jeopardy-tile rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] flex items-center justify-center cursor-pointer"
+                data-cidx="${cIdx}"
+                data-qidx="${qIdx}"
+                class="clue-tile-btn jeopardy-tile rounded-xl sm:rounded-2xl min-h-[60px] sm:min-h-[84px] flex items-center justify-center cursor-pointer"
               >
-                <span class="font-display text-xl sm:text-3xl md:text-4xl font-bold text-amber-300 gold-text-shadow">
-                  $${Number(clue.value) || 0}
-                </span>
+                <span class="font-display text-xl sm:text-3xl md:text-4xl font-bold text-amber-300 gold-text-shadow">$${Number(clue.value) || 0}</span>
               </button>
             `;
           }
         }
       }
+
       grid.innerHTML = html;
 
-      // Bind tile clicks
       grid.querySelectorAll(".clue-tile-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const c = Number(btn.dataset.cat);
-          const r = Number(btn.dataset.row);
-          openClue(c, r);
+          const cIdx = Number(btn.dataset.cidx);
+          const qIdx = Number(btn.dataset.qidx);
+          openClueForHost(cIdx, qIdx);
         });
       });
-
-      renderHostScoreboard();
-      renderHostClueModal();
     }
 
     function renderHostScoreboard() {
-      const playersObj = roomData?.players || {};
-      const playersList = Object.values(playersObj).sort((a, b) => (b.score || 0) - (a.score || 0));
-      const countEl = document.getElementById("host-player-count");
-      const boardEl = document.getElementById("host-scoreboard");
+      const playersObj = roomData.players || {};
+      const entries = Object.entries(playersObj).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+      document.getElementById("host-player-count").textContent = `${entries.length} ${entries.length === 1 ? "Player" : "Players"}`;
 
-      countEl.textContent = `${playersList.length} ${playersList.length === 1 ? "Player" : "Players"}`;
-
-      if (playersList.length === 0) {
-        boardEl.innerHTML = `<p class="text-xs text-slate-400 italic">Waiting for family members to join with Room Code <span class="text-amber-300 font-mono font-bold">${escapeHtml(currentRoomCode)}</span>...</p>`;
+      const container = document.getElementById("host-scoreboard");
+      if (entries.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 italic">Waiting for family members to join with Room Code <strong class="text-amber-300 font-mono">${escapeHtml(currentRoomCode)}</strong>...</p>`;
         return;
       }
 
-      boardEl.innerHTML = playersList
-        .map((p) => {
-          const isBuzzed = roomData.buzzedPlayerUid === p.uid;
-          const borderCls = isBuzzed
-            ? "border-amber-400 bg-amber-400/20 shadow-[0_0_18px_rgba(251,191,36,0.35)]"
-            : "border-blue-400/25 bg-slate-950/80";
-          const scoreColor = (p.score || 0) < 0 ? "text-rose-400" : "text-amber-300";
+      container.innerHTML = entries
+        .map(([uid, p]) => {
+          const score = Number(p.score) || 0;
+          const isBuzzed = roomData.buzzerState === "buzzed" && roomData.buzzedPlayerUid === uid;
           return `
-            <div class="flex items-center gap-3 px-3.5 py-2 rounded-2xl border ${borderCls} transition">
-              <div>
-                <p class="text-xs sm:text-sm font-bold text-white leading-tight">${escapeHtml(p.name)}</p>
-                <p class="font-display text-lg font-bold ${scoreColor} leading-tight">${formatMoney(p.score)}</p>
+            <div class="flex items-center gap-2.5 px-3.5 py-2 rounded-2xl border transition ${
+              isBuzzed
+                ? "bg-amber-400/20 border-amber-400 shadow-lg"
+                : "bg-slate-950/80 border-slate-700/80"
+            }">
+              <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-bold text-white truncate max-w-[130px]">${escapeHtml(p.name)}</p>
+                <p class="font-display text-lg font-bold leading-none ${score < 0 ? "text-rose-400" : "text-amber-300"}">${formatCurrency(score)}</p>
               </div>
-              <div class="flex flex-col gap-1">
-                <button data-uid="${escapeHtml(p.uid)}" data-delta="100" class="score-adj-btn px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">+100</button>
-                <button data-uid="${escapeHtml(p.uid)}" data-delta="-100" class="score-adj-btn px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-[11px] font-bold transition">-100</button>
+              <div class="flex items-center gap-1 ml-1">
+                <button data-uid="${uid}" data-delta="-100" class="score-adjust-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-rose-600/60 text-xs font-bold text-slate-200 transition" title="Subtract $100">−100</button>
+                <button data-uid="${uid}" data-delta="100" class="score-adjust-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-emerald-600/60 text-xs font-bold text-slate-200 transition" title="Add $100">+100</button>
               </div>
             </div>
           `;
         })
         .join("");
 
-      boardEl.querySelectorAll(".score-adj-btn").forEach((btn) => {
+      container.querySelectorAll(".score-adjust-btn").forEach((btn) => {
         btn.addEventListener("click", async () => {
-          if (!currentUser || !db || !currentRoomCode) return;
           const uid = btn.dataset.uid;
           const delta = Number(btn.dataset.delta);
-          const currentScore = roomData?.players?.[uid]?.score || 0;
-          try {
-            await updateDoc(roomDocRef(currentRoomCode), {
-              [`players.${uid}.score`]: currentScore + delta,
-              updatedAt: Date.now()
-            });
-          } catch (err) {
-            showToast("Score update failed: " + err.message, "error");
-          }
+          const cur = Number(roomData.players?.[uid]?.score) || 0;
+          await updateDoc(roomDocRef(currentRoomCode), {
+            [`players.${uid}.score`]: cur + delta,
+            updatedAt: Date.now()
+          });
         });
       });
     }
 
-    async function openClue(catIdx, rowIdx) {
-      if (!currentUser || !db || !currentRoomCode) return;
-      const categories = getRoomCategories();
-      const category = categories[catIdx];
-      const clue = category?.clues?.[rowIdx];
+    // Open a clue on the Host screen
+    async function openClueForHost(cIdx, qIdx) {
+      if (!roomData) return;
+      const isR2 = roomData.currentRound === 2;
+      const categories = getRoomCategories(isR2 ? 2 : 1);
+      const cat = categories[cIdx];
+      const clue = cat?.clues?.[qIdx];
       if (!clue) return;
 
-      const clueKey = `${catIdx}_${rowIdx}`;
-      if (clue.dailyDouble) playSound("dailyDouble");
-
+      // Reset host answer peek box
       document.getElementById("clue-answer-box").classList.add("hidden");
-      document.getElementById("input-dd-wager").value = Math.max(Number(clue.value) || 200, 200);
+      document.getElementById("btn-toggle-answer").textContent = "👁️ Peek at Answer (Host)";
 
-      try {
-        await updateDoc(roomDocRef(currentRoomCode), {
-          activeClue: {
-            key: clueKey,
-            category: category.title || "Trivia",
-            value: Number(clue.value) || 200,
-            question: clue.question || "",
-            answer: clue.answer || "",
-            dailyDouble: Boolean(clue.dailyDouble)
-          },
-          buzzerState: "locked",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          lockedOutUids: [],
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        showToast("Could not open clue: " + err.message, "error");
+      if (clue.dailyDouble) {
+        playSound("dailyDouble");
       }
+
+      // Note: question & answer are NOT broadcast in activeClue so player phones never receive the clue text
+      await updateDoc(roomDocRef(currentRoomCode), {
+        activeClue: {
+          round: isR2 ? 2 : 1,
+          cIdx,
+          qIdx,
+          category: cat.title || "Category",
+          value: Number(clue.value) || 200,
+          dailyDouble: Boolean(clue.dailyDouble)
+        },
+        buzzerState: "locked",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      });
     }
 
-    function getActiveCluePointValue() {
-      const clue = roomData?.activeClue;
-      if (!clue) return 0;
-      if (clue.dailyDouble) {
-        const wager = parseInt(document.getElementById("input-dd-wager").value, 10);
-        return Number.isFinite(wager) && wager >= 0 ? wager : clue.value;
+    function getActiveClueFullData() {
+      if (!roomData?.activeClue) return null;
+      const ac = roomData.activeClue;
+      const cats = getRoomCategories(ac.round || 1);
+      const clue = cats[ac.cIdx]?.clues?.[ac.qIdx];
+      return {
+        ...ac,
+        question: clue?.question || "(No question text)",
+        answer: clue?.answer || "(No answer provided)"
+      };
+    }
+
+    function getDailyDoubleMaxWager(playerUid) {
+      const roundCap = roomData?.activeClue?.round === 2 ? 2000 : 1000;
+      const playerScore = playerUid ? (Number(roomData?.players?.[playerUid]?.score) || 0) : 0;
+      return Math.max(roundCap, playerScore);
+    }
+
+    function getCurrentCluePointValue() {
+      const ac = roomData?.activeClue;
+      if (!ac) return 0;
+      if (ac.dailyDouble) {
+        const raw = Number(document.getElementById("input-dd-wager").value);
+        const selectedUid = document.getElementById("select-dd-player").value || roomData.buzzedPlayerUid || "";
+        const maxWager = getDailyDoubleMaxWager(selectedUid);
+        if (isNaN(raw) || raw < 0) return 0;
+        return Math.min(Math.floor(raw), maxWager);
       }
-      return Number(clue.value) || 0;
+      return Number(ac.value) || 0;
+    }
+
+    function syncDailyDoubleWagerLimits() {
+      const ac = roomData?.activeClue;
+      if (!ac || !ac.dailyDouble) return;
+
+      const selectEl = document.getElementById("select-dd-player");
+      const wagerInput = document.getElementById("input-dd-wager");
+      const hintEl = document.getElementById("dd-max-wager-hint");
+      const directBar = document.getElementById("dd-direct-judge-bar");
+
+      const selectedUid = selectEl.value;
+      const roundNum = ac.round === 2 ? 2 : 1;
+      const roundCap = roundNum === 2 ? 2000 : 1000;
+      const maxWager = getDailyDoubleMaxWager(selectedUid);
+
+      wagerInput.max = String(maxWager);
+      if (Number(wagerInput.value) > maxWager) {
+        wagerInput.value = String(maxWager);
+      }
+
+      hintEl.textContent = `Max wager: ${formatCurrency(maxWager)} (Round ${roundNum} cap of ${formatCurrency(roundCap)} or player balance, whichever is higher)`;
+      directBar.classList.toggle("hidden", !selectedUid);
+
+      const displayVal = getCurrentCluePointValue();
+      document.querySelectorAll(".judge-value-text").forEach((el) => {
+        el.textContent = displayVal.toLocaleString();
+      });
     }
 
     function renderHostClueModal() {
       const modal = document.getElementById("modal-clue");
-      const clue = roomData?.activeClue;
-      if (!clue) {
+      const ac = getActiveClueFullData();
+
+      if (!ac) {
         modal.classList.add("hidden");
         return;
       }
+
       modal.classList.remove("hidden");
+      document.getElementById("clue-modal-category").textContent = ac.category;
+      document.getElementById("clue-modal-value").textContent = formatCurrency(ac.value);
+      document.getElementById("clue-modal-question").textContent = ac.question;
+      document.getElementById("clue-modal-answer").textContent = ac.answer;
 
-      document.getElementById("clue-modal-category").textContent = clue.category || "Category";
-      document.getElementById("clue-modal-value").textContent = `$${Number(clue.value) || 0}`;
-      document.getElementById("clue-modal-question").textContent = clue.question || "";
-      document.getElementById("clue-modal-answer").textContent = clue.answer || "";
-
-      const isDD = Boolean(clue.dailyDouble);
+      const isDD = Boolean(ac.dailyDouble);
       document.getElementById("clue-modal-dd-badge").classList.toggle("hidden", !isDD);
       document.getElementById("clue-dd-wager-bar").classList.toggle("hidden", !isDD);
 
-      const pts = getActiveCluePointValue();
-      document.querySelectorAll(".judge-value-text").forEach((el) => {
-        el.textContent = pts.toLocaleString();
-      });
+      if (isDD) {
+        const selectEl = document.getElementById("select-dd-player");
+        const prevVal = selectEl.value;
+        const players = Object.entries(roomData.players || {});
+        selectEl.innerHTML = `<option value="">Select Wagering Player...</option>` +
+          players.map(([uid, p]) => `<option value="${uid}">${escapeHtml(p.name)} (${formatCurrency(p.score)})</option>`).join("");
+
+        if (roomData.buzzedPlayerUid && roomData.players?.[roomData.buzzedPlayerUid]) {
+          selectEl.value = roomData.buzzedPlayerUid;
+        } else if (prevVal && roomData.players?.[prevVal]) {
+          selectEl.value = prevVal;
+        }
+        syncDailyDoubleWagerLimits();
+      } else {
+        document.querySelectorAll(".judge-value-text").forEach((el) => {
+          el.textContent = (Number(ac.value) || 0).toLocaleString();
+        });
+      }
 
       const state = roomData.buzzerState || "locked";
       document.getElementById("buzzer-state-locked").classList.toggle("hidden", state !== "locked");
@@ -1422,163 +1837,62 @@
         document.getElementById("buzzed-player-name").textContent = roomData.buzzedPlayerName || "Player";
       }
 
-      // Locked out players
       const lockedOut = roomData.lockedOutUids || [];
-      const bar = document.getElementById("locked-out-bar");
-      const listEl = document.getElementById("locked-out-list");
-      bar.classList.toggle("hidden", lockedOut.length === 0);
-      listEl.innerHTML = lockedOut
-        .map((uid) => {
-          const name = roomData.players?.[uid]?.name || "Player";
-          return `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-semibold">${escapeHtml(name)}</span>`;
-        })
-        .join("");
+      const lockedBar = document.getElementById("locked-out-bar");
+      const lockedList = document.getElementById("locked-out-list");
+      if (lockedOut.length > 0) {
+        lockedBar.classList.remove("hidden");
+        lockedList.innerHTML = lockedOut
+          .map((uid) => {
+            const name = roomData.players?.[uid]?.name || "Player";
+            return `<span class="px-2.5 py-0.5 rounded-full bg-rose-950 border border-rose-500/40 text-rose-200 text-xs font-semibold">${escapeHtml(name)}</span>`;
+          })
+          .join("");
+      } else {
+        lockedBar.classList.add("hidden");
+        lockedList.innerHTML = "";
+      }
     }
 
-    document.getElementById("input-dd-wager").addEventListener("input", () => {
-      const pts = getActiveCluePointValue();
-      document.querySelectorAll(".judge-value-text").forEach((el) => {
-        el.textContent = pts.toLocaleString();
-      });
-    });
+    document.getElementById("select-dd-player").addEventListener("change", syncDailyDoubleWagerLimits);
+    document.getElementById("input-dd-wager").addEventListener("input", syncDailyDoubleWagerLimits);
 
     document.getElementById("btn-toggle-answer").addEventListener("click", () => {
-      document.getElementById("clue-answer-box").classList.toggle("hidden");
+      const box = document.getElementById("clue-answer-box");
+      const isHidden = box.classList.toggle("hidden");
+      document.getElementById("btn-toggle-answer").textContent = isHidden
+        ? "👁️ Peek at Answer (Host)"
+        : "🙈 Hide Answer";
     });
 
     async function unlockBuzzers() {
-      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
-      const unlockBtn = document.getElementById("btn-unlock-buzzers");
-      unlockBtn.disabled = true;
-      playSound("unlock");
-      try {
-        await updateDoc(roomDocRef(currentRoomCode), {
-          buzzerState: "open",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        showToast("Error unlocking buzzers: " + err.message, "error");
-      } finally {
-        unlockBtn.disabled = false;
-      }
+      if (!currentRoomCode || currentRole !== "host" || !roomData?.activeClue) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        buzzerState: "open",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        updatedAt: Date.now()
+      });
+    }
+
+    async function relockBuzzers() {
+      if (!currentRoomCode || currentRole !== "host" || !roomData?.activeClue) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        buzzerState: "locked",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        updatedAt: Date.now()
+      });
     }
 
     document.getElementById("btn-unlock-buzzers").addEventListener("click", unlockBuzzers);
-
-    document.getElementById("btn-relock-buzzers").addEventListener("click", async () => {
-      if (!currentUser || !db || !currentRoomCode) return;
-      const relockBtn = document.getElementById("btn-relock-buzzers");
-      relockBtn.disabled = true;
-      try {
-        await updateDoc(roomDocRef(currentRoomCode), {
-          buzzerState: "locked",
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        showToast("Error locking buzzers: " + err.message, "error");
-      } finally {
-        relockBtn.disabled = false;
-      }
-    });
-
-    document.getElementById("btn-judge-correct").addEventListener("click", async () => {
-      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
-      const uid = roomData.buzzedPlayerUid;
-      const pts = getActiveCluePointValue();
-      const clueKey = roomData.activeClue.key;
-      const currentScore = roomData.players?.[uid]?.score || 0;
-      playSound("correct");
-
-      try {
-        const updates = {
-          [`usedClues.${clueKey}`]: true,
-          activeClue: null,
-          buzzerState: "idle",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          lockedOutUids: [],
-          updatedAt: Date.now()
-        };
-        if (uid && roomData.players?.[uid]) {
-          updates[`players.${uid}.score`] = currentScore + pts;
-        }
-        await updateDoc(roomDocRef(currentRoomCode), updates);
-      } catch (err) {
-        showToast("Error awarding points: " + err.message, "error");
-      }
-    });
-
-    document.getElementById("btn-judge-incorrect").addEventListener("click", async () => {
-      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
-      const uid = roomData.buzzedPlayerUid;
-      const pts = getActiveCluePointValue();
-      const currentScore = roomData.players?.[uid]?.score || 0;
-      const lockedOut = Array.from(new Set([...(roomData.lockedOutUids || []), ...(uid ? [uid] : [])]));
-      playSound("incorrect");
-
-      try {
-        const updates = {
-          buzzerState: "open",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          lockedOutUids: lockedOut,
-          updatedAt: Date.now()
-        };
-        if (uid && roomData.players?.[uid]) {
-          updates[`players.${uid}.score`] = currentScore - pts;
-        }
-        await updateDoc(roomDocRef(currentRoomCode), updates);
-      } catch (err) {
-        showToast("Error updating score: " + err.message, "error");
-      }
-    });
-
-    document.getElementById("btn-no-answer").addEventListener("click", async () => {
-      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
-      const clueKey = roomData.activeClue.key;
-      try {
-        await updateDoc(roomDocRef(currentRoomCode), {
-          [`usedClues.${clueKey}`]: true,
-          activeClue: null,
-          buzzerState: "idle",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          lockedOutUids: [],
-          updatedAt: Date.now()
-        });
-      } catch (err) {
-        showToast("Error closing clue: " + err.message, "error");
-      }
-    });
-
-    document.getElementById("btn-host-reset-board").addEventListener("click", async () => {
-      if (!currentUser || !db || !currentRoomCode) return;
-      const ok = await showConfirm("Reset All Clues?", "This will restore every tile on the board so you can play again. Player scores will stay as they are.", "Reset Clues");
-      if (!ok) return;
-      try {
-        await updateDoc(roomDocRef(currentRoomCode), {
-          usedClues: {},
-          activeClue: null,
-          buzzerState: "idle",
-          buzzedPlayerUid: null,
-          buzzedPlayerName: null,
-          lockedOutUids: [],
-          updatedAt: Date.now()
-        });
-        showToast("All clues reset!", "success");
-      } catch (err) {
-        showToast("Reset failed: " + err.message, "error");
-      }
-    });
+    document.getElementById("btn-relock-buzzers").addEventListener("click", relockBuzzers);
 
     // Spacebar shortcut for Host to unlock buzzers
     document.addEventListener("keydown", (e) => {
-      if (e.code !== "Space") return;
-      if (currentRole !== "host" || !roomData?.activeClue) return;
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.code !== "Space" || currentRole !== "host" || !roomData?.activeClue) return;
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
       if (!document.getElementById("modal-builder").classList.contains("hidden")) return;
       if (roomData.buzzerState === "locked") {
         e.preventDefault();
@@ -1586,17 +1900,442 @@
       }
     });
 
+    async function closeActiveClue(markUsed = true) {
+      if (!currentRoomCode || !roomData?.activeClue) return;
+      const ac = roomData.activeClue;
+      const usedField = ac.round === 2 ? "usedCluesR2" : "usedClues";
+      const updates = {
+        activeClue: null,
+        buzzerState: "idle",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      };
+      if (markUsed) {
+        updates[`${usedField}.${ac.cIdx}-${ac.qIdx}`] = true;
+      }
+      await updateDoc(roomDocRef(currentRoomCode), updates);
+    }
+
+    document.getElementById("btn-no-answer").addEventListener("click", () => closeActiveClue(true));
+
+    // Judge buzzed-in player
+    async function judgeBuzzedPlayer(isCorrect) {
+      if (!roomData?.activeClue || !roomData.buzzedPlayerUid) return;
+      const uid = roomData.buzzedPlayerUid;
+      const player = roomData.players?.[uid];
+      if (!player) return;
+
+      const points = getCurrentCluePointValue();
+      const newScore = (Number(player.score) || 0) + (isCorrect ? points : -points);
+      const ac = roomData.activeClue;
+      const usedField = ac.round === 2 ? "usedCluesR2" : "usedClues";
+
+      if (isCorrect) {
+        playSound("correct");
+        await updateDoc(roomDocRef(currentRoomCode), {
+          [`players.${uid}.score`]: newScore,
+          [`${usedField}.${ac.cIdx}-${ac.qIdx}`]: true,
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+        showToast(`${player.name} gets +${formatCurrency(points)}!`, "success");
+      } else {
+        playSound("incorrect");
+        const lockedOut = Array.from(new Set([...(roomData.lockedOutUids || []), uid]));
+        const totalPlayers = Object.keys(roomData.players || {}).length;
+        const everyoneLocked = totalPlayers > 0 && lockedOut.length >= totalPlayers;
+
+        if (ac.dailyDouble || everyoneLocked) {
+          await updateDoc(roomDocRef(currentRoomCode), {
+            [`players.${uid}.score`]: newScore,
+            [`${usedField}.${ac.cIdx}-${ac.qIdx}`]: true,
+            activeClue: null,
+            buzzerState: "idle",
+            buzzedPlayerUid: null,
+            buzzedPlayerName: null,
+            lockedOutUids: [],
+            updatedAt: Date.now()
+          });
+          showToast(`${player.name} loses ${formatCurrency(points)}.`, "warn");
+        } else {
+          await updateDoc(roomDocRef(currentRoomCode), {
+            [`players.${uid}.score`]: newScore,
+            buzzerState: "open",
+            buzzedPlayerUid: null,
+            buzzedPlayerName: null,
+            lockedOutUids: lockedOut,
+            updatedAt: Date.now()
+          });
+          showToast(`${player.name} -${formatCurrency(points)}. Buzzers reopened!`, "warn");
+        }
+      }
+    }
+
+    document.getElementById("btn-judge-correct").addEventListener("click", () => judgeBuzzedPlayer(true));
+    document.getElementById("btn-judge-incorrect").addEventListener("click", () => judgeBuzzedPlayer(false));
+
+    // Direct Daily Double judge (without requiring player to buzz in)
+    async function judgeDailyDoubleDirect(isCorrect) {
+      if (!roomData?.activeClue?.dailyDouble) return;
+      const uid = document.getElementById("select-dd-player").value;
+      if (!uid || !roomData.players?.[uid]) {
+        showToast("Select the wagering player first.", "warn");
+        return;
+      }
+      const player = roomData.players[uid];
+      const points = getCurrentCluePointValue();
+      const newScore = (Number(player.score) || 0) + (isCorrect ? points : -points);
+      const ac = roomData.activeClue;
+      const usedField = ac.round === 2 ? "usedCluesR2" : "usedClues";
+
+      playSound(isCorrect ? "correct" : "incorrect");
+      await updateDoc(roomDocRef(currentRoomCode), {
+        [`players.${uid}.score`]: newScore,
+        [`${usedField}.${ac.cIdx}-${ac.qIdx}`]: true,
+        activeClue: null,
+        buzzerState: "idle",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      });
+      showToast(`${player.name} ${isCorrect ? "+" : "-"}${formatCurrency(points)}!`, isCorrect ? "success" : "warn");
+    }
+
+    document.getElementById("btn-dd-correct").addEventListener("click", () => judgeDailyDoubleDirect(true));
+    document.getElementById("btn-dd-incorrect").addEventListener("click", () => judgeDailyDoubleDirect(false));
+
+    // Host Header Buttons
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      if (!currentRoomCode) return;
+      const ta = document.createElement("textarea");
+      ta.value = currentRoomCode;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast(`Room Code ${currentRoomCode} copied!`, "success");
+    });
+
+    document.getElementById("btn-host-round2").addEventListener("click", async () => {
+      if (!currentRoomCode || !roomData) return;
+      const nextRound = roomData.currentRound === 2 ? 1 : 2;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        currentRound: nextRound,
+        activeClue: null,
+        buzzerState: "idle",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      });
+      playSound("dailyDouble");
+      showToast(nextRound === 2 ? "Switched to Round 2 (Double Points & 2 Daily Doubles)!" : "Returned to Round 1.", "info");
+    });
+
+    document.getElementById("btn-host-reset-board").addEventListener("click", async () => {
+      if (!currentRoomCode || !roomData) return;
+      const isR2 = roomData.currentRound === 2;
+      const ok = await showConfirm(
+        `Reset Round ${isR2 ? "2" : "1"} Clues?`,
+        "This will restore all tiles on the current round board (player scores will be kept)."
+      );
+      if (!ok) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        [isR2 ? "usedCluesR2" : "usedClues"]: {},
+        activeClue: null,
+        buzzerState: "idle",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      });
+      showToast("Board clues reset!", "success");
+    });
+
+    document.getElementById("btn-host-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Exit Game?", "Are you sure you want to leave the Host view?");
+      if (ok) leaveCurrentRoom(true);
+    });
+
     // =========================================================================
-    // 10. PLAYER MOBILE BUZZER VIEW & ATOMIC BUZZ TRANSACTION
+    // 10. FINAL JEOPARDY (HOST & PLAYER)
+    // =========================================================================
+    document.getElementById("btn-host-final").addEventListener("click", async () => {
+      if (!currentRoomCode || !roomData) return;
+      const ok = await showConfirm(
+        "Start Final Jeopardy?",
+        "Eligible players (with $0 or more) will lock in their wagers. Players in the negatives cannot participate."
+      );
+      if (!ok) return;
+
+      const fj = roomData.finalJeopardy || createDefaultBoard().finalJeopardy;
+      const eligibleUids = Object.entries(roomData.players || {})
+        .filter(([, p]) => (Number(p.score) || 0) >= 0)
+        .map(([uid]) => uid);
+
+      document.getElementById("final-host-answer-box").classList.add("hidden");
+      document.getElementById("btn-final-toggle-answer").textContent = "👁️ Peek at Answer (Host)";
+
+      await updateDoc(roomDocRef(currentRoomCode), {
+        currentRound: "final",
+        activeClue: null,
+        buzzerState: "idle",
+        finalState: {
+          phase: "wagering", // "wagering" | "clue" | "judging" | "finished"
+          category: fj.category || "Final Jeopardy",
+          eligibleUids,
+          wagers: {},
+          answers: {},
+          judgments: {}
+        },
+        updatedAt: Date.now()
+      });
+      playSound("dailyDouble");
+    });
+
+    function renderHostFinalModal() {
+      const modal = document.getElementById("modal-final-host");
+      const fs = roomData?.finalState;
+      if (!fs) {
+        modal.classList.add("hidden");
+        return;
+      }
+      modal.classList.remove("hidden");
+
+      const fj = roomData.finalJeopardy || createDefaultBoard().finalJeopardy;
+      const phase = fs.phase || "wagering";
+
+      document.getElementById("final-host-category").textContent = fs.category || fj.category || "Final Jeopardy";
+      document.getElementById("final-host-question").textContent = fj.question || "(No Final Jeopardy clue set)";
+      document.getElementById("final-host-answer").textContent = fj.answer || "(No answer set)";
+
+      const phaseLabels = {
+        wagering: "1. Wagering Phase",
+        clue: "2. Final Clue Revealed",
+        judging: "3. Judge Contestants",
+        finished: "4. Final Results"
+      };
+      document.getElementById("final-host-phase-badge").textContent = phaseLabels[phase] || phase;
+
+      document.getElementById("final-host-question-box").classList.toggle("hidden", phase === "wagering" || phase === "finished");
+      document.getElementById("btn-final-reveal-clue").classList.toggle("hidden", phase !== "wagering");
+      document.getElementById("btn-final-start-judging").classList.toggle("hidden", phase !== "clue");
+      document.getElementById("btn-final-finish").classList.toggle("hidden", phase !== "judging");
+
+      const playersArea = document.getElementById("final-host-players-area");
+      const allPlayers = Object.entries(roomData.players || {});
+
+      if (phase === "finished") {
+        const sorted = [...allPlayers].sort((a, b) => (Number(b[1].score) || 0) - (Number(a[1].score) || 0));
+        const topScore = sorted.length > 0 ? (Number(sorted[0][1].score) || 0) : 0;
+        const winners = sorted.filter(([, p]) => (Number(p.score) || 0) === topScore).map(([, p]) => p.name);
+
+        playersArea.innerHTML = `
+          <div class="bg-amber-400/15 border-2 border-amber-400 rounded-3xl p-6 text-center space-y-2">
+            <p class="text-xs uppercase tracking-[0.25em] text-amber-200 font-bold">🏆 Champion${winners.length > 1 ? "s" : ""}</p>
+            <h3 class="font-display text-4xl sm:text-5xl font-bold text-amber-300">${escapeHtml(winners.join(" & ") || "No Players")}</h3>
+            <p class="font-display text-2xl text-white font-bold">${formatCurrency(topScore)}</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            ${sorted.map(([, p], idx) => `
+              <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4 flex items-center justify-between">
+                <span class="font-bold text-white">#${idx + 1} ${escapeHtml(p.name)}</span>
+                <span class="font-display text-xl font-bold ${(Number(p.score) || 0) < 0 ? "text-rose-400" : "text-amber-300"}">${formatCurrency(p.score)}</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return;
+      }
+
+      if (allPlayers.length === 0) {
+        playersArea.innerHTML = `<p class="text-center text-slate-400 text-sm">No players have joined this room yet.</p>`;
+        return;
+      }
+
+      playersArea.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          ${allPlayers.map(([uid, p]) => {
+            const isEligible = (fs.eligibleUids || []).includes(uid);
+            const wagerObj = fs.wagers?.[uid];
+            const wagerLocked = Boolean(wagerObj?.locked);
+            const wagerAmt = Number(wagerObj?.amount) || 0;
+            const ansText = fs.answers?.[uid] || "";
+            const judged = fs.judgments?.[uid]; // "correct" | "incorrect" | undefined
+
+            if (!isEligible) {
+              return `
+                <div class="bg-slate-900/50 border border-rose-500/30 rounded-2xl p-4 flex items-center justify-between opacity-75">
+                  <div>
+                    <p class="font-bold text-slate-300">${escapeHtml(p.name)}</p>
+                    <p class="text-xs text-rose-300">Ineligible (Negative Score: ${formatCurrency(p.score)})</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full bg-rose-950 text-rose-300 text-xs font-bold">Out</span>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="bg-slate-900/85 border ${judged === "correct" ? "border-emerald-400" : judged === "incorrect" ? "border-rose-500" : "border-blue-400/30"} rounded-2xl p-4 space-y-3">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <p class="font-bold text-white text-base">${escapeHtml(p.name)}</p>
+                    <p class="text-xs text-blue-200/80">Balance: <strong class="text-amber-300">${formatCurrency(p.score)}</strong></p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-full text-xs font-bold ${
+                    wagerLocked ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40" : "bg-amber-500/20 text-amber-200 border border-amber-400/40"
+                  }">
+                    ${wagerLocked ? (phase === "judging" ? `Wager: ${formatCurrency(wagerAmt)}` : "🔒 Wager Locked") : "⏳ Wagering..."}
+                  </span>
+                </div>
+
+                ${phase === "judging" ? `
+                  <div class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs space-y-1">
+                    <p class="text-slate-400 uppercase font-bold text-[10px]">Submitted Answer:</p>
+                    <p class="text-sm text-white font-semibold">${ansText ? escapeHtml(ansText) : "<span class='text-slate-500 italic'>(Answering aloud)</span>"}</p>
+                  </div>
+                  ${judged ? `
+                    <div class="text-center py-2 rounded-xl font-extrabold text-xs uppercase tracking-wider ${
+                      judged === "correct" ? "bg-emerald-500/20 text-emerald-300" : "bg-rose-500/20 text-rose-300"
+                    }">
+                      ${judged === "correct" ? `✓ Marked Correct (+${formatCurrency(wagerAmt)})` : `✕ Marked Incorrect (-${formatCurrency(wagerAmt)})`}
+                    </div>
+                  ` : `
+                    <div class="grid grid-cols-2 gap-2">
+                      <button data-uid="${uid}" data-result="correct" class="final-judge-btn py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs uppercase transition">
+                        ✓ Correct (+${formatCurrency(wagerAmt)})
+                      </button>
+                      <button data-uid="${uid}" data-result="incorrect" class="final-judge-btn py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs uppercase transition">
+                        ✕ Incorrect (-${formatCurrency(wagerAmt)})
+                      </button>
+                    </div>
+                  `}
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+
+      playersArea.querySelectorAll(".final-judge-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const uid = btn.dataset.uid;
+          const isCorrect = btn.dataset.result === "correct";
+          await judgeFinalContestant(uid, isCorrect);
+        });
+      });
+    }
+
+    async function judgeFinalContestant(uid, isCorrect) {
+      if (!currentRoomCode || !roomData?.finalState) return;
+      const fs = roomData.finalState;
+      if (fs.judgments?.[uid]) return; // already judged
+
+      const wagerAmt = Number(fs.wagers?.[uid]?.amount) || 0;
+      const curScore = Number(roomData.players?.[uid]?.score) || 0;
+      const newScore = curScore + (isCorrect ? wagerAmt : -wagerAmt);
+
+      playSound(isCorrect ? "correct" : "incorrect");
+      await updateDoc(roomDocRef(currentRoomCode), {
+        [`players.${uid}.score`]: newScore,
+        [`finalState.judgments.${uid}`]: isCorrect ? "correct" : "incorrect",
+        updatedAt: Date.now()
+      });
+    }
+
+    document.getElementById("btn-final-toggle-answer").addEventListener("click", () => {
+      const box = document.getElementById("final-host-answer-box");
+      const hidden = box.classList.toggle("hidden");
+      document.getElementById("btn-final-toggle-answer").textContent = hidden
+        ? "👁️ Peek at Answer (Host)"
+        : "🙈 Hide Answer";
+    });
+
+    document.getElementById("btn-final-reveal-clue").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        "finalState.phase": "clue",
+        updatedAt: Date.now()
+      });
+      playSound("unlock");
+    });
+
+    document.getElementById("btn-final-start-judging").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        "finalState.phase": "judging",
+        updatedAt: Date.now()
+      });
+    });
+
+    document.getElementById("btn-final-finish").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        "finalState.phase": "finished",
+        updatedAt: Date.now()
+      });
+      playSound("correct");
+    });
+
+    document.getElementById("btn-final-exit").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        currentRound: 1,
+        finalState: null,
+        updatedAt: Date.now()
+      });
+    });
+
+    // =========================================================================
+    // 11. PLAYER VIEW & ATOMIC BUZZER ENGINE
     // =========================================================================
     function renderPlayerView() {
       if (!roomData || !currentUser) return;
-
       const me = roomData.players?.[currentUser.uid];
-      document.getElementById("player-header-name").textContent = me?.name || "Player";
-      document.getElementById("player-header-room").textContent = roomData.roomCode || currentRoomCode;
-      document.getElementById("player-header-score").textContent = formatMoney(me?.score || 0);
+      const myScore = Number(me?.score) || 0;
 
+      document.getElementById("player-header-name").textContent = me?.name || "Player";
+      document.getElementById("player-header-room").textContent = currentRoomCode || "----";
+      const scoreEl = document.getElementById("player-header-score");
+      scoreEl.textContent = formatCurrency(myScore);
+      scoreEl.className = `font-display text-lg font-bold leading-tight ${myScore < 0 ? "text-rose-400" : "text-amber-300"}`;
+
+      // Mini leaderboard
+      const leaderboard = document.getElementById("player-leaderboard");
+      const sorted = Object.entries(roomData.players || {}).sort((a, b) => (b[1].score || 0) - (a[1].score || 0));
+      leaderboard.innerHTML = sorted
+        .map(([uid, p]) => {
+          const isMe = uid === currentUser.uid;
+          return `
+            <div class="shrink-0 px-3 py-1.5 rounded-xl border text-xs ${
+              isMe ? "bg-amber-400/20 border-amber-400/60" : "bg-slate-950/70 border-slate-700"
+            }">
+              <span class="font-bold text-white">${escapeHtml(p.name)}</span>
+              <span class="ml-1.5 font-mono font-bold ${(Number(p.score) || 0) < 0 ? "text-rose-400" : "text-amber-300"}">${formatCurrency(p.score)}</span>
+            </div>
+          `;
+        })
+        .join("");
+
+      const isFinal = roomData.currentRound === "final" && roomData.finalState;
+      document.getElementById("player-clue-card").classList.toggle("hidden", isFinal);
+      document.getElementById("player-buzzer-container").classList.toggle("hidden", isFinal);
+      document.getElementById("player-final-panel").classList.toggle("hidden", !isFinal);
+
+      if (isFinal) {
+        renderPlayerFinalPanel(myScore);
+        return;
+      }
+
+      // Standard Round 1 / Round 2 Player Buzzer View (NEVER shows question text!)
+      const ac = roomData.activeClue;
       const metaEl = document.getElementById("player-clue-meta");
       const textEl = document.getElementById("player-clue-text");
       const btn = document.getElementById("btn-player-buzz");
@@ -1604,137 +2343,254 @@
       const labelEl = document.getElementById("buzzer-btn-label");
       const subEl = document.getElementById("buzzer-btn-sub");
 
-      const clue = roomData.activeClue;
       const state = roomData.buzzerState || "idle";
-      const isLockedOut = (roomData.lockedOutUids || []).includes(currentUser.uid);
+      const lockedOut = (roomData.lockedOutUids || []).includes(currentUser.uid);
 
-      // Reset buzzer visual classes
-      btn.classList.remove("buzzer-ready", "buzzer-locked", "buzzer-won", "buzzer-disabled", "buzzer-locked-out");
+      if (!ac) {
+        metaEl.textContent = roomData.currentRound === 2 ? "Round 2 (Double Jeopardy)" : "Waiting for Host";
+        textEl.textContent = "The host will pick a clue on the main screen. Keep your thumb ready!";
+      } else {
+        metaEl.textContent = `${ac.category} • ${formatCurrency(ac.value)}${ac.dailyDouble ? " ★ DAILY DOUBLE" : ""}`;
+        textEl.textContent = "Look at the host screen & listen carefully to the clue!";
+      }
 
-      if (!clue || state === "idle") {
-        metaEl.textContent = "Waiting for Host";
-        textEl.textContent = "The host is choosing the next clue on the main board.";
-        btn.disabled = true;
+      btn.className = "buzzer-btn w-60 h-60 sm:w-68 sm:h-68 rounded-full border-4 border-white/20 flex flex-col items-center justify-center text-center p-6 focus:outline-none ";
+
+      if (!ac || state === "idle") {
         btn.classList.add("buzzer-disabled");
+        btn.disabled = true;
         iconEl.textContent = "⏳";
         labelEl.textContent = "WAIT";
-        subEl.textContent = "No active clue";
-      } else {
-        metaEl.textContent = `${clue.category} • $${clue.value}${clue.dailyDouble ? " • ★ DAILY DOUBLE" : ""}`;
-        textEl.textContent = clue.question;
+        subEl.textContent = "Waiting for next clue";
+      } else if (lockedOut) {
+        btn.classList.add("buzzer-locked-out");
+        btn.disabled = true;
+        iconEl.textContent = "🚫";
+        labelEl.textContent = "LOCKED OUT";
+        subEl.textContent = "Wait for the next clue";
+      } else if (state === "locked") {
+        btn.classList.add("buzzer-locked");
+        btn.disabled = true;
+        iconEl.textContent = "👂";
+        labelEl.textContent = "LISTEN";
+        subEl.textContent = "Host is reading the clue...";
+      } else if (state === "open") {
+        btn.classList.add("buzzer-ready", "cursor-pointer");
+        btn.disabled = false;
+        iconEl.textContent = "⚡";
+        labelEl.textContent = "BUZZ IN!";
+        subEl.textContent = "TAP NOW!";
+      } else if (state === "buzzed") {
+        btn.disabled = true;
+        if (roomData.buzzedPlayerUid === currentUser.uid) {
+          btn.classList.add("buzzer-won");
+          iconEl.textContent = "🎉";
+          labelEl.textContent = "YOU'RE UP!";
+          subEl.textContent = "Give your answer now!";
+        } else {
+          btn.classList.add("buzzer-disabled");
+          iconEl.textContent = "🔒";
+          labelEl.textContent = "TOO LATE";
+          subEl.textContent = `${roomData.buzzedPlayerName || "Someone"} buzzed first`;
+        }
+      }
+    }
 
-        if (state === "locked") {
-          btn.disabled = true;
-          btn.classList.add("buzzer-locked");
-          iconEl.textContent = "👂";
-          labelEl.textContent = "LISTEN";
-          subEl.textContent = "Wait for host to unlock";
-        } else if (state === "open") {
-          if (isLockedOut) {
-            btn.disabled = true;
-            btn.classList.add("buzzer-locked-out");
-            iconEl.textContent = "🚫";
-            labelEl.textContent = "LOCKED OUT";
-            subEl.textContent = "Already tried this clue";
+    function renderPlayerFinalPanel(myScore) {
+      const fs = roomData.finalState;
+      const uid = currentUser.uid;
+      const phase = fs.phase || "wagering";
+      const isEligible = (fs.eligibleUids || []).includes(uid);
+      const wagerObj = fs.wagers?.[uid];
+      const wagerLocked = Boolean(wagerObj?.locked);
+      const myAnswer = fs.answers?.[uid];
+      const myJudgment = fs.judgments?.[uid];
+
+      document.getElementById("player-final-category").textContent = fs.category || "Final Jeopardy";
+
+      const ineligibleEl = document.getElementById("player-final-ineligible");
+      const wagerFormEl = document.getElementById("player-final-wager-form");
+      const wagerLockedEl = document.getElementById("player-final-wager-locked");
+      const answerFormEl = document.getElementById("player-final-answer-form");
+      const answerSubEl = document.getElementById("player-final-answer-submitted");
+      const resultBoxEl = document.getElementById("player-final-result-box");
+
+      [ineligibleEl, wagerFormEl, wagerLockedEl, answerFormEl, answerSubEl, resultBoxEl].forEach((el) => el.classList.add("hidden"));
+
+      if (!isEligible) {
+        ineligibleEl.classList.remove("hidden");
+        return;
+      }
+
+      if (!wagerLocked && phase === "wagering") {
+        wagerFormEl.classList.remove("hidden");
+        const maxWager = Math.max(0, myScore);
+        document.getElementById("player-final-max-wager").textContent = `Max: ${formatCurrency(maxWager)}`;
+        const input = document.getElementById("input-player-final-wager");
+        input.max = String(maxWager);
+      } else {
+        wagerLockedEl.classList.remove("hidden");
+        document.getElementById("player-final-locked-amount").textContent = formatCurrency(wagerObj?.amount || 0);
+
+        const phaseMsg = document.getElementById("player-final-phase-msg");
+        if (phase === "wagering") {
+          phaseMsg.textContent = "Waiting for everyone else to lock in their wagers...";
+        } else if (phase === "clue") {
+          phaseMsg.textContent = "Look at the host screen for the Final Jeopardy clue!";
+          if (myAnswer) {
+            answerSubEl.classList.remove("hidden");
+            document.getElementById("player-final-answer-text").textContent = myAnswer;
           } else {
-            btn.disabled = false;
-            btn.classList.add("buzzer-ready");
-            iconEl.textContent = "⚡";
-            labelEl.textContent = "BUZZ IN!";
-            subEl.textContent = "Tap now!";
+            answerFormEl.classList.remove("hidden");
           }
-        } else if (state === "buzzed") {
-          btn.disabled = true;
-          if (roomData.buzzedPlayerUid === currentUser.uid) {
-            btn.classList.add("buzzer-won");
-            iconEl.textContent = "🏆";
-            labelEl.textContent = "YOU'RE UP!";
-            subEl.textContent = "Give your answer!";
+        } else if (phase === "judging") {
+          phaseMsg.textContent = "The host is judging answers one by one...";
+          if (myAnswer) {
+            answerSubEl.classList.remove("hidden");
+            document.getElementById("player-final-answer-text").textContent = myAnswer;
+          }
+        } else if (phase === "finished") {
+          phaseMsg.textContent = "Final Jeopardy complete! Check the host screen for the winner!";
+        }
+
+        if (myJudgment) {
+          resultBoxEl.classList.remove("hidden");
+          if (myJudgment === "correct") {
+            resultBoxEl.className = "rounded-2xl p-4 border border-emerald-400 bg-emerald-950/60 text-emerald-200 text-sm font-bold";
+            resultBoxEl.textContent = `✓ Correct! +${formatCurrency(wagerObj?.amount || 0)}`;
           } else {
-            btn.classList.add("buzzer-disabled");
-            iconEl.textContent = "🔒";
-            labelEl.textContent = "LOCKED";
-            subEl.textContent = `${roomData.buzzedPlayerName || "Someone"} buzzed first!`;
+            resultBoxEl.className = "rounded-2xl p-4 border border-rose-500 bg-rose-950/60 text-rose-200 text-sm font-bold";
+            resultBoxEl.textContent = `✕ Incorrect! -${formatCurrency(wagerObj?.amount || 0)}`;
           }
         }
       }
-
-      // Render mini leaderboard
-      const players = Object.values(roomData.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
-      document.getElementById("player-leaderboard").innerHTML = players
-        .map((p) => {
-          const isMe = p.uid === currentUser.uid;
-          return `
-            <div class="shrink-0 px-3 py-1.5 rounded-xl border ${isMe ? "border-amber-400/70 bg-amber-400/15" : "border-slate-700 bg-slate-950/70"} text-xs">
-              <span class="font-bold ${isMe ? "text-amber-200" : "text-slate-200"}">${escapeHtml(p.name)}</span>
-              <span class="ml-1.5 font-mono font-bold ${(p.score || 0) < 0 ? "text-rose-400" : "text-emerald-300"}">${formatMoney(p.score)}</span>
-            </div>
-          `;
-        })
-        .join("");
     }
 
+    // Atomic Final Jeopardy Wager Lock-In (cannot be changed once locked)
+    document.getElementById("btn-player-lock-wager").addEventListener("click", async () => {
+      if (!currentRoomCode || !currentUser || !roomData?.finalState) return;
+      const errEl = document.getElementById("player-final-wager-error");
+      errEl.classList.add("hidden");
+
+      const raw = Number(document.getElementById("input-player-final-wager").value);
+      const myScore = Math.max(0, Number(roomData.players?.[currentUser.uid]?.score) || 0);
+
+      if (isNaN(raw) || raw < 0) {
+        errEl.textContent = "Enter a wager of $0 or more.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (raw > myScore) {
+        errEl.textContent = `You cannot wager more than your balance (${formatCurrency(myScore)}).`;
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const wagerAmount = Math.floor(raw);
+      try {
+        await runTransaction(db, async (tx) => {
+          const ref = roomDocRef(currentRoomCode);
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return;
+          const data = snap.data();
+          const existing = data.finalState?.wagers?.[currentUser.uid];
+          if (existing?.locked) return; // already locked, never overwrite
+          const liveScore = Number(data.players?.[currentUser.uid]?.score) || 0;
+          if (liveScore < 0 || wagerAmount > liveScore) {
+            throw new Error("Wager exceeds your current balance.");
+          }
+          tx.update(ref, {
+            [`finalState.wagers.${currentUser.uid}`]: {
+              amount: wagerAmount,
+              locked: true,
+              lockedAt: Date.now()
+            },
+            updatedAt: Date.now()
+          });
+        });
+        playSound("join");
+        showToast(`Wager of ${formatCurrency(wagerAmount)} locked in!`, "success");
+      } catch (err) {
+        errEl.textContent = err.message || "Could not lock wager.";
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    document.getElementById("btn-player-submit-answer").addEventListener("click", async () => {
+      if (!currentRoomCode || !currentUser) return;
+      const ans = document.getElementById("input-player-final-answer").value.trim();
+      if (!ans) {
+        showToast("Type your answer first, or answer aloud!", "warn");
+        return;
+      }
+      await updateDoc(roomDocRef(currentRoomCode), {
+        [`finalState.answers.${currentUser.uid}`]: ans,
+        updatedAt: Date.now()
+      });
+      playSound("join");
+      showToast("Answer submitted!", "success");
+    });
+
+    // Atomic Buzzer Transaction (Fastest Tap Wins!)
     async function playerBuzzIn() {
-      if (!currentUser || !db || !currentRoomCode || !roomData) return;
+      if (buzzInFlight || !currentRoomCode || !currentUser || !roomData) return;
       if (roomData.buzzerState !== "open") return;
       if ((roomData.lockedOutUids || []).includes(currentUser.uid)) return;
 
-      const btn = document.getElementById("btn-player-buzz");
-      btn.disabled = true;
       getAudioContext();
-
+      buzzInFlight = true;
       try {
-        const ref = roomDocRef(currentRoomCode);
         const won = await runTransaction(db, async (tx) => {
+          const ref = roomDocRef(currentRoomCode);
           const snap = await tx.get(ref);
           if (!snap.exists()) return false;
           const data = snap.data();
           if (data.buzzerState !== "open") return false;
           if ((data.lockedOutUids || []).includes(currentUser.uid)) return false;
 
-          const playerName = data.players?.[currentUser.uid]?.name || "Player";
+          const myName = data.players?.[currentUser.uid]?.name || "Player";
           tx.update(ref, {
             buzzerState: "buzzed",
             buzzedPlayerUid: currentUser.uid,
-            buzzedPlayerName: playerName,
+            buzzedPlayerName: myName,
             updatedAt: Date.now()
           });
           return true;
         });
 
         if (won) {
+          if (navigator.vibrate) navigator.vibrate([80, 40, 120]);
           playSound("buzz");
-          if (navigator.vibrate) navigator.vibrate(120);
-        } else {
-          renderPlayerView();
         }
       } catch (err) {
-        console.error("Buzz transaction error:", err);
-        renderPlayerView();
+        console.warn("Buzz transaction failed:", err);
+      } finally {
+        buzzInFlight = false;
       }
     }
 
     document.getElementById("btn-player-buzz").addEventListener("click", playerBuzzIn);
-
-    // Immediately re-sync room state when a phone screen wakes up or tab regains focus
-    document.addEventListener("visibilitychange", async () => {
-      if (document.visibilityState === "visible" && currentUser && db && currentRoomCode) {
-        try {
-          const snap = await getDoc(roomDocRef(currentRoomCode));
-          if (snap.exists()) {
-            roomData = snap.data();
-            if (currentRole === "host") renderHostView();
-            else if (currentRole === "player") renderPlayerView();
-          }
-        } catch (err) {
-          console.warn("Visibility resync warning:", err);
-        }
-      }
+    document.getElementById("btn-player-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Leave Room?", "Return to the main lobby?");
+      if (ok) leaveCurrentRoom(true);
     });
 
     // =========================================================================
-    // 11. CUSTOM BOARD BUILDER (CREATE, EDIT, SAVE, IMPORT/EXPORT JSON)
+    // 12. CUSTOM BOARD BUILDER (WITH PASSCODE PRIVACY LOCK)
     // =========================================================================
+    function ensureDraftStructure() {
+      if (!builderDraft) builderDraft = createDefaultBoard();
+      if (!Array.isArray(builderDraft.categories) || builderDraft.categories.length === 0) {
+        builderDraft.categories = createBlankBoard().categories;
+      }
+      if (!Array.isArray(builderDraft.round2Categories) || builderDraft.round2Categories.length === 0) {
+        builderDraft.round2Categories = buildAutoRound2FromRound1(builderDraft.categories);
+      }
+      if (!builderDraft.finalJeopardy) {
+        builderDraft.finalJeopardy = createDefaultBoard().finalJeopardy;
+      }
+    }
+
     function openBuilder(fromHost = false) {
       builderOpenedFromHost = fromHost;
       document.getElementById("btn-builder-apply-live").classList.toggle("hidden", !fromHost);
@@ -1743,154 +2599,346 @@
         builderSelectedId = "";
         builderDraft = {
           name: roomData.boardName || "Live Trivia Board",
-          categories: JSON.parse(JSON.stringify(getRoomCategories()))
+          categories: JSON.parse(JSON.stringify(getRoomCategories(1))),
+          round2Categories: JSON.parse(JSON.stringify(getRoomCategories(2))),
+          finalJeopardy: JSON.parse(JSON.stringify(roomData.finalJeopardy || createDefaultBoard().finalJeopardy)),
+          lock: roomData.boardLock ? JSON.parse(JSON.stringify(roomData.boardLock)) : null
         };
-      } else if (!builderDraft || !builderDraft.categories?.length) {
-        builderDraft = createDefaultBoard();
+        builderActiveTab = roomData.currentRound === 2 ? "r2" : "r1";
+      } else {
+        ensureDraftStructure();
       }
 
       renderBuilder();
       document.getElementById("modal-builder").classList.remove("hidden");
     }
 
-    function renderBuilder() {
-      document.getElementById("builder-board-name").value = builderDraft.name || "";
-      document.getElementById("builder-saved-select").value = builderSelectedId;
-      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId);
-
-      const container = document.getElementById("builder-categories-container");
-      container.innerHTML = builderDraft.categories
-        .map((cat, cIdx) => {
-          const cluesHtml = (cat.clues || [])
-            .map((clue, rIdx) => `
-              <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
-                <div class="lg:col-span-2 flex items-center gap-2">
-                  <div class="flex-1">
-                    <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Points</label>
-                    <input type="number" step="100" min="0" value="${Number(clue.value) || 200}" data-cat="${cIdx}" data-row="${rIdx}" data-field="value" class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
-                  </div>
-                  <label class="flex flex-col items-center gap-1 pt-3 cursor-pointer" title="Mark as Daily Double">
-                    <input type="checkbox" ${clue.dailyDouble ? "checked" : ""} data-cat="${cIdx}" data-row="${rIdx}" data-field="dailyDouble" class="builder-clue-checkbox w-4 h-4 accent-amber-400" />
-                    <span class="text-[10px] font-bold text-amber-300">DD</span>
-                  </label>
-                </div>
-                <div class="lg:col-span-5">
-                  <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Clue / Question</label>
-                  <input type="text" value="${escapeHtml(clue.question)}" data-cat="${cIdx}" data-row="${rIdx}" data-field="question" placeholder="Enter clue text..." class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
-                </div>
-                <div class="lg:col-span-4">
-                  <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Correct Answer</label>
-                  <input type="text" value="${escapeHtml(clue.answer)}" data-cat="${cIdx}" data-row="${rIdx}" data-field="answer" placeholder="What is...?" class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-emerald-300 focus:border-emerald-400 focus:outline-none" />
-                </div>
-                <div class="lg:col-span-1 flex justify-end lg:pt-5">
-                  <button data-cat="${cIdx}" data-row="${rIdx}" class="btn-del-clue px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-800/70 text-rose-300 text-xs font-bold transition" title="Remove clue">✕</button>
-                </div>
-              </div>
-            `)
-            .join("");
-
-          return `
-            <div class="bg-slate-900/90 border border-blue-400/25 rounded-3xl p-4 space-y-3">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
-                  <span class="px-2.5 py-1 rounded-lg bg-blue-900/80 text-blue-200 text-xs font-bold">Cat ${cIdx + 1}</span>
-                  <input type="text" value="${escapeHtml(cat.title)}" data-cat="${cIdx}" placeholder="Category Title" class="builder-cat-title flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-1.5 text-sm font-bold text-white" />
-                </div>
-                <div class="flex items-center gap-2">
-                  <button data-cat="${cIdx}" class="btn-add-clue px-3 py-1.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/40 text-blue-200 text-xs font-bold transition">+ Add Clue</button>
-                  <button data-cat="${cIdx}" class="btn-del-cat px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold transition">Delete Category</button>
-                </div>
-              </div>
-              <div class="space-y-2">${cluesHtml}</div>
-            </div>
-          `;
-        })
-        .join("");
-
-      // Bind builder inputs
-      container.querySelectorAll(".builder-cat-title").forEach((input) => {
-        input.addEventListener("input", (e) => {
-          builderDraft.categories[Number(e.target.dataset.cat)].title = e.target.value;
-        });
+    function updateBuilderTabButtons() {
+      const tabs = [
+        { id: "tab-builder-r1", key: "r1" },
+        { id: "tab-builder-r2", key: "r2" },
+        { id: "tab-builder-final", key: "final" }
+      ];
+      tabs.forEach(({ id, key }) => {
+        const el = document.getElementById(id);
+        if (builderActiveTab === key) {
+          el.className = "px-4 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-extrabold uppercase tracking-wider transition";
+        } else {
+          el.className = "px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold uppercase tracking-wider transition";
+        }
       });
-
-      container.querySelectorAll(".builder-clue-input").forEach((input) => {
-        input.addEventListener("input", (e) => {
-          const c = Number(e.target.dataset.cat);
-          const r = Number(e.target.dataset.row);
-          const field = e.target.dataset.field;
-          builderDraft.categories[c].clues[r][field] = field === "value" ? Number(e.target.value) || 0 : e.target.value;
-        });
-      });
-
-      container.querySelectorAll(".builder-clue-checkbox").forEach((cb) => {
-        cb.addEventListener("change", (e) => {
-          const c = Number(e.target.dataset.cat);
-          const r = Number(e.target.dataset.row);
-          builderDraft.categories[c].clues[r].dailyDouble = e.target.checked;
-        });
-      });
-
-      container.querySelectorAll(".btn-add-clue").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = Number(btn.dataset.cat);
-          const clues = builderDraft.categories[c].clues;
-          const nextVal = clues.length > 0 ? (Number(clues[clues.length - 1].value) || 200) + 200 : 200;
-          clues.push({ value: nextVal, question: "", answer: "", dailyDouble: false });
-          renderBuilder();
-        });
-      });
-
-      container.querySelectorAll(".btn-del-clue").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = Number(btn.dataset.cat);
-          const r = Number(btn.dataset.row);
-          if (builderDraft.categories[c].clues.length <= 1) {
-            showToast("Each category needs at least 1 clue.", "warn");
-            return;
-          }
-          builderDraft.categories[c].clues.splice(r, 1);
-          renderBuilder();
-        });
-      });
-
-      container.querySelectorAll(".btn-del-cat").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const c = Number(btn.dataset.cat);
-          if (builderDraft.categories.length <= 1) {
-            showToast("A board needs at least 1 category.", "warn");
-            return;
-          }
-          builderDraft.categories.splice(c, 1);
-          renderBuilder();
-        });
-      });
-
-      document.getElementById("btn-builder-add-category").disabled = builderDraft.categories.length >= 6;
+      document.getElementById("btn-builder-gen-r2").classList.toggle("hidden", builderActiveTab !== "r2");
     }
 
+    function renderBuilder() {
+      ensureDraftStructure();
+      const locked = isDraftLocked();
+      const hasLock = Boolean(builderDraft.lock?.enabled);
+
+      document.getElementById("builder-board-name").value = builderDraft.name || "";
+      document.getElementById("builder-board-name").disabled = locked;
+      document.getElementById("builder-saved-select").value = builderSelectedId;
+      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId || locked);
+
+      // Header lock buttons & privacy toggles
+      const lockSettingsBtn = document.getElementById("btn-builder-lock-settings");
+      lockSettingsBtn.classList.toggle("hidden", locked);
+      lockSettingsBtn.textContent = hasLock ? "🔒 Protected (Edit Lock)" : "🔒 Protect Board";
+      document.getElementById("btn-builder-relock").classList.toggle("hidden", !hasLock || locked);
+      document.getElementById("btn-builder-export").classList.toggle("hidden", locked);
+      document.getElementById("btn-builder-save").classList.toggle("hidden", locked);
+      document.getElementById("btn-builder-apply-live").classList.toggle("hidden", !builderOpenedFromHost || locked);
+
+      // Show or hide the lock screen vs. editor content
+      document.getElementById("builder-lock-screen").classList.toggle("hidden", !locked);
+      document.getElementById("builder-round-tabs-bar").classList.toggle("hidden", locked);
+
+      if (locked) {
+        document.getElementById("builder-categories-container").classList.add("hidden");
+        document.getElementById("builder-add-cat-wrap").classList.add("hidden");
+        document.getElementById("builder-final-container").classList.add("hidden");
+        document.getElementById("builder-unlock-error").classList.add("hidden");
+        document.getElementById("input-unlock-creator").value = "";
+        document.getElementById("input-unlock-passcode").value = "";
+        return;
+      }
+
+      updateBuilderTabButtons();
+
+      // Final Jeopardy tab
+      if (builderActiveTab === "final") {
+        document.getElementById("builder-categories-container").classList.add("hidden");
+        document.getElementById("builder-add-cat-wrap").classList.add("hidden");
+        document.getElementById("builder-final-container").classList.remove("hidden");
+
+        document.getElementById("builder-final-cat").value = builderDraft.finalJeopardy.category || "";
+        document.getElementById("builder-final-q").value = builderDraft.finalJeopardy.question || "";
+        document.getElementById("builder-final-a").value = builderDraft.finalJeopardy.answer || "";
+        return;
+      }
+
+      // Round 1 or Round 2 categories editor
+      document.getElementById("builder-final-container").classList.add("hidden");
+      const container = document.getElementById("builder-categories-container");
+      container.classList.remove("hidden");
+      const activeList = builderActiveTab === "r2" ? builderDraft.round2Categories : builderDraft.categories;
+      document.getElementById("builder-add-cat-wrap").classList.toggle("hidden", activeList.length >= 6);
+
+      container.innerHTML = activeList
+        .map((cat, cIdx) => `
+          <div class="bg-slate-950/75 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+              <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                <span class="px-2 py-1 rounded-lg bg-blue-950 text-amber-300 font-mono text-xs font-bold">CAT ${cIdx + 1}</span>
+                <input
+                  data-cidx="${cIdx}"
+                  type="text"
+                  value="${escapeHtml(cat.title)}"
+                  placeholder="Category Title"
+                  class="builder-cat-title flex-1 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-1.5 text-sm font-bold text-white"
+                />
+              </div>
+              <div class="flex items-center gap-2">
+                <button data-cidx="${cIdx}" class="builder-add-clue px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-emerald-300 transition">+ Clue</button>
+                ${activeList.length > 1 ? `<button data-cidx="${cIdx}" class="builder-del-cat px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 text-xs font-bold text-rose-300 transition">Delete Cat</button>` : ""}
+              </div>
+            </div>
+
+            <div class="space-y-2.5">
+              ${(cat.clues || []).map((clue, qIdx) => `
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-slate-900/70 border border-slate-800/90 rounded-xl p-2.5">
+                  <div class="md:col-span-2 flex items-center gap-1.5">
+                    <span class="text-amber-300 font-bold text-xs">$</span>
+                    <input
+                      data-cidx="${cIdx}" data-qidx="${qIdx}"
+                      type="number" min="0" step="100"
+                      value="${Number(clue.value) || 0}"
+                      class="builder-clue-val w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-2 py-1.5 text-xs font-bold text-amber-300"
+                    />
+                  </div>
+                  <div class="md:col-span-5">
+                    <input
+                      data-cidx="${cIdx}" data-qidx="${qIdx}"
+                      type="text"
+                      value="${escapeHtml(clue.question)}"
+                      placeholder="Enter clue / question..."
+                      class="builder-clue-q w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 text-xs text-white"
+                    />
+                  </div>
+                  <div class="md:col-span-3">
+                    <input
+                      data-cidx="${cIdx}" data-qidx="${qIdx}"
+                      type="text"
+                      value="${escapeHtml(clue.answer)}"
+                      placeholder="Correct answer..."
+                      class="builder-clue-a w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-2.5 py-1.5 text-xs text-emerald-300"
+                    />
+                  </div>
+                  <div class="md:col-span-2 flex items-center justify-between md:justify-end gap-2">
+                    <label class="inline-flex items-center gap-1 text-[11px] font-bold text-amber-200 cursor-pointer select-none" title="Toggle Daily Double">
+                      <input data-cidx="${cIdx}" data-qidx="${qIdx}" type="checkbox" ${clue.dailyDouble ? "checked" : ""} class="builder-clue-dd accent-amber-400 rounded" />
+                      ★ DD
+                    </label>
+                    ${(cat.clues || []).length > 1 ? `<button data-cidx="${cIdx}" data-qidx="${qIdx}" class="builder-del-clue px-2 py-1 rounded-lg bg-slate-800 hover:bg-rose-900/70 text-rose-300 text-xs font-bold transition" title="Delete Clue">✕</button>` : ""}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        `)
+        .join("");
+
+      // Bind live input listeners
+      container.querySelectorAll(".builder-cat-title").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          activeList[Number(e.target.dataset.cidx)].title = e.target.value;
+        });
+      });
+      container.querySelectorAll(".builder-clue-val").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          activeList[Number(e.target.dataset.cidx)].clues[Number(e.target.dataset.qidx)].value = Number(e.target.value) || 0;
+        });
+      });
+      container.querySelectorAll(".builder-clue-q").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          activeList[Number(e.target.dataset.cidx)].clues[Number(e.target.dataset.qidx)].question = e.target.value;
+        });
+      });
+      container.querySelectorAll(".builder-clue-a").forEach((el) => {
+        el.addEventListener("input", (e) => {
+          activeList[Number(e.target.dataset.cidx)].clues[Number(e.target.dataset.qidx)].answer = e.target.value;
+        });
+      });
+      container.querySelectorAll(".builder-clue-dd").forEach((el) => {
+        el.addEventListener("change", (e) => {
+          activeList[Number(e.target.dataset.cidx)].clues[Number(e.target.dataset.qidx)].dailyDouble = e.target.checked;
+        });
+      });
+      container.querySelectorAll(".builder-add-clue").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const cat = activeList[Number(btn.dataset.cidx)];
+          const step = builderActiveTab === "r2" ? 400 : 200;
+          const nextVal = ((cat.clues?.length || 0) + 1) * step;
+          cat.clues.push({ value: nextVal, question: "", answer: "", dailyDouble: false });
+          renderBuilder();
+        });
+      });
+      container.querySelectorAll(".builder-del-clue").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeList[Number(btn.dataset.cidx)].clues.splice(Number(btn.dataset.qidx), 1);
+          renderBuilder();
+        });
+      });
+      container.querySelectorAll(".builder-del-cat").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeList.splice(Number(btn.dataset.cidx), 1);
+          renderBuilder();
+        });
+      });
+    }
+
+    // Builder Input Bindings
     document.getElementById("builder-board-name").addEventListener("input", (e) => {
       builderDraft.name = e.target.value;
+    });
+    document.getElementById("builder-final-cat").addEventListener("input", (e) => {
+      builderDraft.finalJeopardy.category = e.target.value;
+    });
+    document.getElementById("builder-final-q").addEventListener("input", (e) => {
+      builderDraft.finalJeopardy.question = e.target.value;
+    });
+    document.getElementById("builder-final-a").addEventListener("input", (e) => {
+      builderDraft.finalJeopardy.answer = e.target.value;
+    });
+
+    document.getElementById("tab-builder-r1").addEventListener("click", () => {
+      builderActiveTab = "r1";
+      renderBuilder();
+    });
+    document.getElementById("tab-builder-r2").addEventListener("click", () => {
+      builderActiveTab = "r2";
+      renderBuilder();
+    });
+    document.getElementById("tab-builder-final").addEventListener("click", () => {
+      builderActiveTab = "final";
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-gen-r2").addEventListener("click", () => {
+      builderDraft.round2Categories = buildAutoRound2FromRound1(builderDraft.categories);
+      renderBuilder();
+      showToast("Round 2 auto-filled with 2× points and 2 Daily Doubles!", "success");
     });
 
     document.getElementById("btn-open-builder-lobby").addEventListener("click", () => openBuilder(false));
     document.getElementById("btn-host-edit-board").addEventListener("click", () => openBuilder(true));
     document.getElementById("btn-builder-close").addEventListener("click", () => {
+      unlockedBoardTokens.clear();
       document.getElementById("modal-builder").classList.add("hidden");
     });
 
-    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
-      if (builderDraft.categories.length >= 6) {
-        showToast("Maximum of 6 categories per board.", "warn");
+    // Unlock Board Handler
+    function attemptUnlockBoard() {
+      const creatorInput = document.getElementById("input-unlock-creator").value.trim();
+      const passInput = document.getElementById("input-unlock-passcode").value;
+      const errEl = document.getElementById("builder-unlock-error");
+      errEl.classList.add("hidden");
+
+      if (!creatorInput || !passInput) {
+        errEl.textContent = "Please enter both the Creator Name and Passcode.";
+        errEl.classList.remove("hidden");
         return;
       }
-      builderDraft.categories.push({
-        title: `Category ${builderDraft.categories.length + 1}`,
-        clues: [
-          { value: 200, question: "", answer: "", dailyDouble: false },
-          { value: 400, question: "", answer: "", dailyDouble: false },
-          { value: 600, question: "", answer: "", dailyDouble: false }
-        ]
+
+      const lock = builderDraft?.lock;
+      const enteredHash = hashPasscode(creatorInput, passInput);
+      const expectedName = (lock?.creatorName || "").trim().toLowerCase();
+
+      if (creatorInput.toLowerCase() === expectedName && enteredHash === lock?.passcodeHash) {
+        unlockedBoardTokens.add(getLockToken(lock));
+        playSound("join");
+        renderBuilder();
+        showToast("Board unlocked!", "success");
+      } else {
+        playSound("incorrect");
+        errEl.textContent = "Incorrect Creator Name or Passcode. Please try again.";
+        errEl.classList.remove("hidden");
+      }
+    }
+
+    document.getElementById("btn-builder-unlock").addEventListener("click", attemptUnlockBoard);
+    document.getElementById("input-unlock-passcode").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") attemptUnlockBoard();
+    });
+
+    // Hide & Re-Lock immediately
+    document.getElementById("btn-builder-relock").addEventListener("click", () => {
+      const token = getLockToken(builderDraft?.lock);
+      if (token) unlockedBoardTokens.delete(token);
+      renderBuilder();
+      showToast("Questions & answers hidden.", "info");
+    });
+
+    // Protect Board / Set Lock Modal
+    const lockModal = document.getElementById("modal-board-lock");
+    document.getElementById("btn-builder-lock-settings").addEventListener("click", () => {
+      document.getElementById("lock-modal-error").classList.add("hidden");
+      document.getElementById("input-lock-creator").value = builderDraft?.lock?.creatorName || "";
+      document.getElementById("input-lock-passcode").value = "";
+      document.getElementById("btn-remove-board-lock").classList.toggle("hidden", !builderDraft?.lock?.enabled);
+      lockModal.classList.remove("hidden");
+    });
+
+    document.getElementById("btn-close-lock-modal").addEventListener("click", () => lockModal.classList.add("hidden"));
+    document.getElementById("btn-cancel-lock-modal").addEventListener("click", () => lockModal.classList.add("hidden"));
+
+    document.getElementById("btn-save-board-lock").addEventListener("click", () => {
+      const creatorName = document.getElementById("input-lock-creator").value.trim();
+      const passcode = document.getElementById("input-lock-passcode").value;
+      const errEl = document.getElementById("lock-modal-error");
+      errEl.classList.add("hidden");
+
+      if (!creatorName) {
+        errEl.textContent = "Please enter a Creator Name.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (passcode.length < 3) {
+        errEl.textContent = "Passcode must be at least 3 characters.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      builderDraft.lock = {
+        enabled: true,
+        creatorName,
+        passcodeHash: hashPasscode(creatorName, passcode)
+      };
+      unlockedBoardTokens.add(getLockToken(builderDraft.lock));
+      lockModal.classList.add("hidden");
+      renderBuilder();
+      showToast(`Board protected by ${creatorName}! Remember to click Save Board.`, "success");
+    });
+
+    document.getElementById("btn-remove-board-lock").addEventListener("click", () => {
+      builderDraft.lock = null;
+      lockModal.classList.add("hidden");
+      renderBuilder();
+      showToast("Board lock removed. Remember to click Save Board.", "info");
+    });
+
+    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
+      const activeList = builderActiveTab === "r2" ? builderDraft.round2Categories : builderDraft.categories;
+      if (activeList.length >= 6) return;
+      const mult = builderActiveTab === "r2" ? 2 : 1;
+      activeList.push({
+        title: `Category ${activeList.length + 1}`,
+        clues: [200, 400, 600, 800, 1000].map((v) => ({
+          value: v * mult,
+          question: "",
+          answer: "",
+          dailyDouble: false
+        }))
       });
       renderBuilder();
     });
@@ -1898,13 +2946,17 @@
     document.getElementById("btn-builder-new").addEventListener("click", () => {
       builderSelectedId = "";
       builderDraft = createBlankBoard();
+      builderActiveTab = "r1";
       renderBuilder();
+      showToast("Started a blank custom board.", "info");
     });
 
     document.getElementById("btn-builder-defaults").addEventListener("click", () => {
       builderSelectedId = "";
       builderDraft = createDefaultBoard();
+      builderActiveTab = "r1";
       renderBuilder();
+      showToast("Restored default Family Trivia board.", "info");
     });
 
     document.getElementById("builder-saved-select").addEventListener("change", (e) => {
@@ -1915,36 +2967,23 @@
         if (found) {
           builderDraft = {
             name: found.name || "Untitled Board",
-            categories: JSON.parse(JSON.stringify(found.categories || []))
+            categories: JSON.parse(JSON.stringify(found.categories || [])),
+            round2Categories: found.round2Categories
+              ? JSON.parse(JSON.stringify(found.round2Categories))
+              : buildAutoRound2FromRound1(found.categories || []),
+            finalJeopardy: found.finalJeopardy
+              ? JSON.parse(JSON.stringify(found.finalJeopardy))
+              : createDefaultBoard().finalJeopardy,
+            lock: found.lock ? JSON.parse(JSON.stringify(found.lock)) : null
           };
         }
       }
       renderBuilder();
     });
 
-    document.getElementById("btn-builder-save").addEventListener("click", async () => {
-      if (!currentUser || !db) {
-        showToast("Connect multiplayer first to save boards to your account, or use Export JSON.", "warn");
-        return;
-      }
-      const boardName = (builderDraft.name || "").trim() || "Untitled Trivia Board";
-      const boardId = builderSelectedId || `board_${Date.now()}`;
-      try {
-        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", boardId), {
-          name: boardName,
-          categories: builderDraft.categories,
-          updatedAt: Date.now()
-        });
-        builderSelectedId = boardId;
-        showToast(`Saved "${boardName}"!`, "success");
-      } catch (err) {
-        showToast("Could not save board: " + err.message, "error");
-      }
-    });
-
     document.getElementById("btn-builder-delete-saved").addEventListener("click", async () => {
-      if (!currentUser || !db || !builderSelectedId) return;
-      const ok = await showConfirm("Delete Saved Board?", "Are you sure you want to permanently delete this saved board?", "Delete");
+      if (!builderSelectedId || !currentUser || !db) return;
+      const ok = await showConfirm("Delete Saved Board?", "This permanently removes the selected custom board.");
       if (!ok) return;
       try {
         await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", builderSelectedId));
@@ -1957,14 +2996,43 @@
       }
     });
 
+    document.getElementById("btn-builder-save").addEventListener("click", async () => {
+      if (!currentUser || !db) {
+        showToast("Connect multiplayer first to save boards to your account, or use Export JSON.", "warn");
+        return;
+      }
+      ensureDraftStructure();
+      const boardName = (builderDraft.name || "").trim() || "Untitled Trivia Board";
+      const boardId = builderSelectedId || `board_${Date.now()}`;
+      try {
+        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", boardId), {
+          name: boardName,
+          categories: builderDraft.categories,
+          round2Categories: builderDraft.round2Categories,
+          finalJeopardy: builderDraft.finalJeopardy,
+          lock: builderDraft.lock || null,
+          updatedAt: Date.now()
+        });
+        builderSelectedId = boardId;
+        showToast(`Saved "${boardName}"!`, "success");
+      } catch (err) {
+        showToast("Could not save board: " + err.message, "error");
+      }
+    });
+
     document.getElementById("btn-builder-apply-live").addEventListener("click", async () => {
       if (!currentUser || !db || !currentRoomCode || currentRole !== "host") return;
+      ensureDraftStructure();
       try {
         await updateDoc(roomDocRef(currentRoomCode), {
           boardName: (builderDraft.name || "").trim() || "Family Jeopardy!",
+          boardLock: builderDraft.lock || null,
           categoriesJson: JSON.stringify(builderDraft.categories),
+          round2CategoriesJson: JSON.stringify(builderDraft.round2Categories),
+          finalJeopardy: builderDraft.finalJeopardy,
           updatedAt: Date.now()
         });
+        unlockedBoardTokens.clear();
         document.getElementById("modal-builder").classList.add("hidden");
         showToast("Live game board updated!", "success");
       } catch (err) {
@@ -1972,20 +3040,20 @@
       }
     });
 
-    // Export / Import JSON
+    // JSON Export / Import
     document.getElementById("btn-builder-export").addEventListener("click", () => {
+      ensureDraftStructure();
       const dataStr = JSON.stringify(builderDraft, null, 2);
       const blob = new Blob([dataStr], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const safeName = (builderDraft.name || "family-jeopardy-board").toLowerCase().replace(/[^a-z0-9]+/g, "-");
       a.href = url;
-      a.download = `${safeName}.json`;
+      a.download = `${(builderDraft.name || "family_jeopardy_board").replace(/[^a-z0-9]+/gi, "_").toLowerCase()}.json`;
       document.body.appendChild(a);
       a.click();
-      a.remove();
+      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast("Exported board as JSON!", "success");
+      showToast("Board exported as JSON!", "success");
     });
 
     document.getElementById("btn-builder-import").addEventListener("click", () => {
@@ -2000,12 +3068,17 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.categories) || parsed.categories.length === 0) {
-            throw new Error("Invalid board JSON: missing categories array.");
+            throw new Error("JSON file must contain a 'categories' array.");
           }
           builderSelectedId = "";
           builderDraft = {
             name: parsed.name || file.name.replace(/\.json$/i, ""),
-            categories: parsed.categories.slice(0, 6)
+            categories: parsed.categories.slice(0, 6),
+            round2Categories: Array.isArray(parsed.round2Categories) && parsed.round2Categories.length > 0
+              ? parsed.round2Categories.slice(0, 6)
+              : buildAutoRound2FromRound1(parsed.categories.slice(0, 6)),
+            finalJeopardy: parsed.finalJeopardy || createDefaultBoard().finalJeopardy,
+            lock: parsed.lock || null
           };
           renderBuilder();
           showToast(`Imported "${builderDraft.name}"!`, "success");
@@ -2018,7 +3091,7 @@
     });
 
     // =========================================================================
-    // 12. BOOT APPLICATION
+    // 13. BOOT APPLICATION
     // =========================================================================
     initFirebase();
   </script>
