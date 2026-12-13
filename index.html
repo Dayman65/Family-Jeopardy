@@ -1,0 +1,215 @@
+<!-- ... existing code ... -->
+<div class="flex justify-end gap-3">
+  <button id="confirm-cancel-btn"
+    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Cancel</button>
+  <button id="confirm-ok-btn"
+    class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow-lg">Confirm</button>
+</div>
+</div>
+</div>
+
+<!-- ==================== STANDALONE FIREBASE SETUP MODAL ==================== -->
+<div id="modal-firebase-setup"
+  class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+  <div
+    class="animate-modal bg-slate-900 border border-amber-400/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+    <div class="flex items-start justify-between gap-3">
+      <div>
+        <h3 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Standalone Multiplayer Setup
+        </h3>
+        <p class="text-xs text-slate-300 mt-1">Connect your own free Firebase project to sync phones &amp; laptops
+          outside the preview.</p>
+      </div>
+      <button id="btn-close-setup" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+    </div>
+
+    <ol
+      class="text-xs sm:text-sm text-blue-100/90 space-y-2 list-decimal list-inside bg-blue-950/50 border border-blue-400/20 rounded-2xl p-4">
+      <li>Go to <span class="text-amber-300 font-semibold">console.firebase.google.com</span> and create a free project.
+      </li>
+      <li>Open <span class="font-semibold text-white">Authentication → Sign-in method</span> and enable <span
+          class="text-emerald-300 font-semibold">Anonymous</span>.</li>
+      <li>Open <span class="font-semibold text-white">Firestore Database → Create database</span> (start in <span
+          class="text-emerald-300 font-semibold">Test mode</span>).</li>
+      <li>Go to <span class="font-semibold text-white">Project Settings → Your apps → Web (&lt;/&gt;)</span> and copy
+        your <code class="text-amber-300">firebaseConfig</code> object.</li>
+    </ol>
+
+    <div class="space-y-2">
+      <label for="input-firebase-config" class="block text-xs font-bold uppercase tracking-wider text-amber-200">
+        Paste your firebaseConfig here (for this session)
+      </label>
+      <textarea id="input-firebase-config" rows="6"
+        placeholder='{&#10;  "apiKey": "AIza...",&#10;  "authDomain": "your-app.firebaseapp.com",&#10;  "projectId": "your-app",&#10;  "storageBucket": "your-app.appspot.com",&#10;  "messagingSenderId": "123456789",&#10;  "appId": "1:123456789:web:abcdef"&#10;}'
+        class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 font-mono text-xs text-emerald-300"></textarea>
+      <p id="setup-config-error" class="hidden text-xs text-rose-400"></p>
+      <p class="text-[11px] text-slate-400">
+        Tip: To make it permanent on your laptop, paste those same values into <code
+          class="text-amber-300">MANUAL_FIREBASE_CONFIG</code> inside this HTML file.
+      </p>
+    </div>
+
+    <div class="flex justify-end gap-2.5 pt-2">
+      <button id="btn-cancel-setup"
+        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Close</button>
+      <button id="btn-apply-firebase-config"
+        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition shadow-lg">Connect
+        Multiplayer</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== VIEW 1: LANDING / LOBBY ==================== -->
+<!-- ... existing code ... -->
+<!-- Connection Status Footer -->
+<div class="mt-8 text-center text-xs text-blue-300/60 space-y-2">
+  <p id="auth-status-text">Initializing live multiplayer connection...</p>
+  <button id="btn-open-setup"
+    class="hidden mx-auto px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+    ⚙️ Setup Multiplayer for Laptop / Phones
+  </button>
+  <p id="user-id-display" class="font-mono text-[11px] text-blue-300/45 break-all"></p>
+</div>
+</main>
+<!-- ... existing code ... -->
+// =========================================================================
+// 3. APPLICATION STATE & FIREBASE SETUP
+// =========================================================================
+// STANDALONE LAPTOP CONFIG:
+// If you exported this HTML file to your own computer, paste your Firebase
+// Web App config values below so you and your family can play across devices.
+const MANUAL_FIREBASE_CONFIG = {
+apiKey: "AIzaSyBXJ9hDcHjxnjN4NN5ucWoz1r2FrO_6ITQ",
+authDomain: "family-jeopardy-292cf.firebaseapp.com",
+projectId: "family-jeopardy-292cf",
+storageBucket: "family-jeopardy-292cf.firebasestorage.app",
+messagingSenderId: "30755623332",
+appId: "1:30755623332:web:42d98155a5b269f263b131",
+measurementId: "G-DN4RML3WTX"
+};
+
+const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-app";
+let db = null;
+let auth = null;
+let currentUser = null;
+// ... existing code ...
+// =========================================================================
+// 4. INITIALIZE FIREBASE & AUTHENTICATE BEFORE ANY QUERIES (RULE 3)
+// =========================================================================
+function resolveFirebaseConfig(overrideConfig = null) {
+if (overrideConfig && overrideConfig.apiKey && overrideConfig.projectId) {
+return overrideConfig;
+}
+if (typeof __firebase_config !== "undefined" && __firebase_config) {
+return JSON.parse(__firebase_config);
+}
+if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+return MANUAL_FIREBASE_CONFIG;
+}
+return null;
+}
+
+async function initFirebase(overrideConfig = null) {
+const statusEl = document.getElementById("auth-status-text");
+const userIdEl = document.getElementById("user-id-display");
+const setupBtn = document.getElementById("btn-open-setup");
+const hostBtn = document.getElementById("btn-host-game");
+const joinBtn = document.getElementById("btn-join-game");
+
+try {
+const firebaseConfig = resolveFirebaseConfig(overrideConfig);
+if (!firebaseConfig) {
+statusEl.textContent = "Running locally without a Firebase config — click below to connect multiplayer (you can still
+build & export custom boards!).";
+statusEl.className = "text-amber-300/90 font-medium";
+setupBtn.classList.remove("hidden");
+document.getElementById("host-btn-label").textContent = "Setup Required";
+document.getElementById("join-btn-label").textContent = "Setup Required";
+return;
+}
+
+const app = initializeApp(firebaseConfig);
+auth = getAuth(app);
+db = getFirestore(app);
+
+// Rule 3: Authenticate with custom token first, fallback to anonymous
+if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+const cred = await signInWithCustomToken(auth, __initial_auth_token);
+currentUser = cred.user;
+} else {
+const cred = await signInAnonymously(auth);
+currentUser = cred.user;
+}
+
+statusEl.textContent = "Connected — Ready to play!";
+statusEl.className = "text-emerald-300/80";
+setupBtn.classList.add("hidden");
+userIdEl.textContent = `Session ID: ${currentUser.uid}`;
+
+hostBtn.disabled = false;
+joinBtn.disabled = false;
+document.getElementById("host-btn-label").textContent = "Host a Game";
+document.getElementById("join-btn-label").textContent = "Join Game";
+
+// Load user's saved custom boards from Firestore (Rule 3: Auth completed first)
+subscribeToSavedBoards();
+} catch (err) {
+console.error("Firebase init error:", err);
+statusEl.textContent = "Connection failed. Check your Firebase config and Anonymous Auth settings.";
+statusEl.className = "text-rose-400";
+setupBtn.classList.remove("hidden");
+showToast("Multiplayer connection error: " + err.message, "error");
+}
+}
+// ... existing code ...
+// Standalone Firebase Setup Modal Controls
+function parseLooseFirebaseConfig(raw) {
+const trimmed = raw.trim();
+const start = trimmed.indexOf("{");
+const end = trimmed.lastIndexOf("}");
+if (start === -1 || end === -1) {
+throw new Error("Please paste the { ... } firebaseConfig object.");
+}
+let objText = trimmed.slice(start, end + 1);
+// Convert JS object literal keys/quotes from Firebase Console into valid JSON
+objText = objText
+.replace(/\/\/.*$/gm, "")
+.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+.replace(/'/g, '"')
+.replace(/,\s*}/g, "}");
+const parsed = JSON.parse(objText);
+if (!parsed.apiKey || !parsed.projectId) {
+throw new Error("Config must include at least apiKey and projectId.");
+}
+return parsed;
+}
+
+document.getElementById("btn-open-setup").addEventListener("click", () => {
+document.getElementById("setup-config-error").classList.add("hidden");
+document.getElementById("modal-firebase-setup").classList.remove("hidden");
+});
+document.getElementById("btn-close-setup").addEventListener("click", () => {
+document.getElementById("modal-firebase-setup").classList.add("hidden");
+});
+document.getElementById("btn-cancel-setup").addEventListener("click", () => {
+document.getElementById("modal-firebase-setup").classList.add("hidden");
+});
+document.getElementById("btn-apply-firebase-config").addEventListener("click", async () => {
+const errEl = document.getElementById("setup-config-error");
+errEl.classList.add("hidden");
+try {
+const cfg = parseLooseFirebaseConfig(document.getElementById("input-firebase-config").value);
+document.getElementById("modal-firebase-setup").classList.add("hidden");
+await initFirebase(cfg);
+} catch (err) {
+errEl.textContent = err.message;
+errEl.classList.remove("hidden");
+}
+});
+
+// Start Application
+initFirebase();
+</script>
+</body>
+
+</html>
