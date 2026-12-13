@@ -126,7 +126,7 @@
   <!-- ==================== GLOBAL TOAST CONTAINER ==================== -->
   <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
 
-  <!-- ==================== CUSTOM CONFIRM MODAL (NO alert/confirm) ==================== -->
+  <!-- ==================== CUSTOM CONFIRM MODAL ==================== -->
   <div id="modal-confirm" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="animate-modal bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
       <div class="space-y-2">
@@ -550,8 +550,6 @@
     // =========================================================================
     // 1. STANDALONE LAPTOP / GITHUB PAGES FIREBASE CONFIG
     // =========================================================================
-    // Paste your Firebase Web App config values here so your family's phones
-    // connect automatically when hosted on GitHub Pages, Netlify, or locally.
     const MANUAL_FIREBASE_CONFIG = {
       apiKey: "AIzaSyBXJ9hDcHjxnjN4NN5ucWoz1r2FrO_6ITQ",
       authDomain: "family-jeopardy-292cf.firebaseapp.com",
@@ -563,10 +561,328 @@
     };
 
     const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-app";
-// ... existing code ... -->
-        const app = initializeApp(firebaseConfig);
+
+    // =========================================================================
+    // 2. DEFAULT FAMILY TRIVIA BOARD
+    // =========================================================================
+    function createDefaultBoard() {
+      return {
+        name: "Family Trivia Night",
+        categories: [
+          {
+            title: "Movies & TV",
+            clues: [
+              { value: 200, question: "This Disney movie features the hit song 'Let It Go'.", answer: "What is Frozen?", dailyDouble: false },
+              { value: 400, question: "In 'Toy Story', this is the name of the cowboy doll voiced by Tom Hanks.", answer: "Who is Woody?", dailyDouble: false },
+              { value: 600, question: "This animated clownfish travels across the ocean to find his son.", answer: "Who is Marlin (Finding Nemo)?", dailyDouble: false },
+              { value: 800, question: "The fictional town of Hawkins, Indiana is the main setting of this Netflix sci-fi series.", answer: "What is Stranger Things?", dailyDouble: false },
+              { value: 1000, question: "This 1993 Steven Spielberg classic brought dinosaurs back to life on Isla Nublar.", answer: "What is Jurassic Park?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "World Geography",
+            clues: [
+              { value: 200, question: "The Eiffel Tower is the most famous landmark in this European capital city.", answer: "What is Paris?", dailyDouble: false },
+              { value: 400, question: "This is the largest ocean on Earth.", answer: "What is the Pacific Ocean?", dailyDouble: false },
+              { value: 600, question: "This South American country is home to most of the Amazon Rainforest.", answer: "What is Brazil?", dailyDouble: false },
+              { value: 800, question: "Mount Everest sits on the border of Tibet and this Himalayan country.", answer: "What is Nepal?", dailyDouble: true },
+              { value: 1000, question: "This African river is traditionally considered the longest river in the world.", answer: "What is the Nile River?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Food & Kitchen",
+            clues: [
+              { value: 200, question: "Guacamole is primarily made by mashing this green fruit.", answer: "What is an avocado?", dailyDouble: false },
+              { value: 400, question: "This Italian dish consists of layered pasta, sauce, and cheese baked in the oven.", answer: "What is lasagna?", dailyDouble: false },
+              { value: 600, question: "This spice, prized for its bright red threads, is the most expensive spice by weight.", answer: "What is saffron?", dailyDouble: false },
+              { value: 800, question: "Japan's traditional savory soup made from fermented soybean paste.", answer: "What is miso soup?", dailyDouble: false },
+              { value: 1000, question: "In baking, this leavening agent combines with an acid like buttermilk to make pancakes rise.", answer: "What is baking soda?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Science & Space",
+            clues: [
+              { value: 200, question: "Known as the 'Red Planet', it is the fourth planet from the Sun.", answer: "What is Mars?", dailyDouble: false },
+              { value: 400, question: "Plants use sunlight to turn water and carbon dioxide into food through this process.", answer: "What is photosynthesis?", dailyDouble: false },
+              { value: 600, question: "H2O is the chemical formula for water; this is the chemical symbol for Gold.", answer: "What is Au?", dailyDouble: false },
+              { value: 800, question: "This giant planet in our solar system is famous for its Great Red Spot storm.", answer: "What is Jupiter?", dailyDouble: false },
+              { value: 1000, question: "This force keeps the planets in orbit around the Sun and keeps our feet on the ground.", answer: "What is gravity?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Animals & Nature",
+            clues: [
+              { value: 200, question: "This black-and-white bear spends most of its day eating bamboo.", answer: "What is a giant panda?", dailyDouble: false },
+              { value: 400, question: "The fastest land animal on Earth, capable of sprinting over 60 miles per hour.", answer: "What is a cheetah?", dailyDouble: false },
+              { value: 600, question: "A group of lions living together is known by this collective noun.", answer: "What is a pride?", dailyDouble: false },
+              { value: 800, question: "This sea creature has three hearts, blue blood, and eight arms.", answer: "What is an octopus?", dailyDouble: false },
+              { value: 1000, question: "This mammal is the only one truly capable of sustained powered flight.", answer: "What is a bat?", dailyDouble: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    function createBlankBoard() {
+      return {
+        name: "My Custom Trivia Board",
+        categories: [
+          {
+            title: "Category 1",
+            clues: [
+              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Category 2",
+            clues: [
+              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Category 3",
+            clues: [
+              { value: 200, question: "Enter your $200 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 400, question: "Enter your $400 clue here...", answer: "What is the answer?", dailyDouble: false },
+              { value: 600, question: "Enter your $600 clue here...", answer: "What is the answer?", dailyDouble: false }
+            ]
+          }
+        ]
+      };
+    }
+
+    // =========================================================================
+    // 3. APP STATE
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let currentRole = null; // "host" | "player" | null
+    let currentRoomCode = null;
+    let roomData = null;
+    let unsubscribeRoom = null;
+    let unsubscribeSavedBoards = null;
+    let savedBoards = [];
+    let soundMuted = false;
+    let audioCtx = null;
+    let lastBuzzedUid = null;
+    let lastBuzzerState = null;
+
+    // Builder draft state
+    let builderDraft = createDefaultBoard();
+    let builderSelectedId = "";
+    let builderOpenedFromHost = false;
+
+    // =========================================================================
+    // 4. WEB AUDIO SYNTHESIZED SOUND EFFECTS (ZERO EXTERNAL URLS)
+    // =========================================================================
+    function getAudioContext() {
+      if (!audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audioCtx = new AudioCtx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSound(type) {
+      if (soundMuted) return;
+      const ctx = getAudioContext();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const playTone = (freq, startOffset, duration, wave = "sine", gainVal = 0.16) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(freq, now + startOffset);
+        gain.gain.setValueAtTime(0.001, now + startOffset);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + startOffset + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + startOffset + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + startOffset);
+        osc.stop(now + startOffset + duration + 0.02);
+      };
+
+      if (type === "unlock") {
+        playTone(587.33, 0, 0.12, "triangle", 0.15);
+        playTone(880, 0.08, 0.18, "triangle", 0.16);
+      } else if (type === "buzz") {
+        playTone(523.25, 0, 0.14, "sawtooth", 0.14);
+        playTone(783.99, 0.06, 0.22, "square", 0.12);
+      } else if (type === "correct") {
+        playTone(523.25, 0, 0.12, "triangle", 0.18);
+        playTone(659.25, 0.1, 0.12, "triangle", 0.18);
+        playTone(783.99, 0.2, 0.24, "triangle", 0.2);
+      } else if (type === "incorrect") {
+        playTone(220, 0, 0.18, "sawtooth", 0.16);
+        playTone(174.61, 0.15, 0.28, "sawtooth", 0.16);
+      } else if (type === "dailyDouble") {
+        playTone(523.25, 0, 0.1, "square", 0.12);
+        playTone(659.25, 0.09, 0.1, "square", 0.12);
+        playTone(783.99, 0.18, 0.1, "square", 0.12);
+        playTone(1046.5, 0.27, 0.3, "square", 0.15);
+      } else if (type === "join") {
+        playTone(660, 0, 0.1, "sine", 0.12);
+        playTone(880, 0.09, 0.14, "sine", 0.12);
+      }
+    }
+
+    function updateSoundButtons() {
+      document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
+        const icon = btn.querySelector(".sound-icon");
+        const label = btn.querySelector(".sound-label");
+        if (icon) icon.textContent = soundMuted ? "🔇" : "🔊";
+        if (label) label.textContent = soundMuted ? "Muted" : "Sound On";
+      });
+    }
+
+    document.querySelectorAll(".sound-toggle-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        soundMuted = !soundMuted;
+        updateSoundButtons();
+        if (!soundMuted) playSound("join");
+      });
+    });
+
+    // =========================================================================
+    // 5. UI HELPERS: TOASTS, CONFIRM MODAL, VIEW SWITCHING
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const palette = {
+        info: "bg-slate-900/95 border-blue-400/50 text-blue-100",
+        success: "bg-emerald-950/95 border-emerald-400/60 text-emerald-100",
+        error: "bg-rose-950/95 border-rose-400/60 text-rose-100",
+        warn: "bg-amber-950/95 border-amber-400/60 text-amber-100"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold animate-modal ${palette[type] || palette.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    let confirmResolver = null;
+    function showConfirm(title, message, okLabel = "Confirm") {
+      return new Promise((resolve) => {
+        confirmResolver = resolve;
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        document.getElementById("confirm-ok-btn").textContent = okLabel;
+        document.getElementById("modal-confirm").classList.remove("hidden");
+      });
+    }
+
+    function closeConfirm(result) {
+      document.getElementById("modal-confirm").classList.add("hidden");
+      if (confirmResolver) {
+        const res = confirmResolver;
+        confirmResolver = null;
+        res(result);
+      }
+    }
+
+    document.getElementById("confirm-cancel-btn").addEventListener("click", () => closeConfirm(false));
+    document.getElementById("confirm-ok-btn").addEventListener("click", () => closeConfirm(true));
+
+    function switchView(viewName) {
+      document.getElementById("view-lobby").classList.toggle("hidden", viewName !== "lobby");
+      document.getElementById("view-host").classList.toggle("hidden", viewName !== "host");
+      document.getElementById("view-player").classList.toggle("hidden", viewName !== "player");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatMoney(amount) {
+      const n = Number(amount) || 0;
+      return n < 0 ? `-$${Math.abs(n).toLocaleString()}` : `$${n.toLocaleString()}`;
+    }
+
+    function generateRoomCode() {
+      const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += letters[Math.floor(Math.random() * letters.length)];
+      }
+      return code;
+    }
+
+    function roomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "jeopardyRooms", code.toUpperCase());
+    }
+
+    function userBoardsColRef(uid) {
+      return collection(db, "artifacts", appId, "users", uid, "customBoards");
+    }
+
+    // =========================================================================
+    // 6. FIREBASE INITIALIZATION & AUTH
+    // =========================================================================
+    function resolveFirebaseConfig(overrideConfig = null) {
+      if (overrideConfig && overrideConfig.apiKey && overrideConfig.projectId) {
+        return overrideConfig;
+      }
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        try {
+          const parsed = typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (err) {
+          console.warn("Could not parse __firebase_config:", err);
+        }
+      }
+      if (MANUAL_FIREBASE_CONFIG && MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initFirebase(overrideConfig = null) {
+      const statusText = document.getElementById("auth-status-text");
+      const setupBtn = document.getElementById("btn-open-setup");
+      const hostBtn = document.getElementById("btn-host-game");
+      const joinBtn = document.getElementById("btn-join-game");
+      const hostLabel = document.getElementById("host-btn-label");
+      const joinLabel = document.getElementById("join-btn-label");
+
+      const firebaseConfig = resolveFirebaseConfig(overrideConfig);
+      if (!firebaseConfig) {
+        statusText.textContent = "Multiplayer offline: Firebase configuration is not set yet.";
+        statusText.className = "text-amber-300 font-semibold";
+        setupBtn.classList.remove("hidden");
+        hostBtn.disabled = true;
+        joinBtn.disabled = true;
+        hostLabel.textContent = "Setup Required";
+        joinLabel.textContent = "Setup Required";
+        return false;
+      }
+
+      statusText.textContent = "Connecting to live multiplayer...";
+      statusText.className = "text-blue-300/80";
+
+      try {
+        const appName = overrideConfig ? `custom-app-${Date.now()}` : "[DEFAULT]";
+        const app = overrideConfig ? initializeApp(firebaseConfig, appName) : initializeApp(firebaseConfig);
         auth = getAuth(app);
-        // Force HTTP long-polling so routers, mobile Safari, or antivirus proxies
+
+        // Force HTTP long-polling so Wi-Fi routers, mobile Safari, or proxies
         // cannot buffer WebChannel streams and delay buzzer updates by one event.
         try {
           db = initializeFirestore(app, {
@@ -576,8 +892,560 @@
           db = getFirestore(app);
         }
 
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-// ... existing code ... -->
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token && !overrideConfig) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        statusText.textContent = "● Live Multiplayer Ready";
+        statusText.className = "text-emerald-400 font-semibold";
+        setupBtn.classList.add("hidden");
+        document.getElementById("user-id-display").textContent = `Session ID: ${currentUser.uid}`;
+
+        hostBtn.disabled = false;
+        joinBtn.disabled = false;
+        hostLabel.textContent = "Start Hosting";
+        joinLabel.textContent = "Join Room";
+
+        subscribeSavedBoards();
+        return true;
+      } catch (err) {
+        console.error("Firebase init failed:", err);
+        let hint = err.message || "Unknown error";
+        if (err.code === "auth/unauthorized-domain") {
+          hint = `Domain "${window.location.hostname}" is not authorized in Firebase Authentication → Settings → Authorized domains.`;
+        } else if (err.code === "auth/operation-not-allowed") {
+          hint = "Enable Anonymous sign-in under Firebase Authentication → Sign-in method.";
+        }
+        statusText.textContent = `Connection failed: ${hint}`;
+        statusText.className = "text-rose-400 font-semibold";
+        setupBtn.classList.remove("hidden");
+        hostBtn.disabled = true;
+        joinBtn.disabled = true;
+        hostLabel.textContent = "Offline";
+        joinLabel.textContent = "Offline";
+        return false;
+      }
+    }
+
+    // Standalone Setup Modal Handlers
+    const setupModal = document.getElementById("modal-firebase-setup");
+    document.getElementById("btn-open-setup").addEventListener("click", () => {
+      document.getElementById("setup-config-error").classList.add("hidden");
+      setupModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-setup").addEventListener("click", () => setupModal.classList.add("hidden"));
+    document.getElementById("btn-cancel-setup").addEventListener("click", () => setupModal.classList.add("hidden"));
+
+    document.getElementById("btn-apply-firebase-config").addEventListener("click", async () => {
+      const raw = document.getElementById("input-firebase-config").value.trim();
+      const errEl = document.getElementById("setup-config-error");
+      errEl.classList.add("hidden");
+
+      try {
+        // Allow pasting either pure JSON or JS object snippet from Firebase console
+        let cleaned = raw
+          .replace(/^const\s+firebaseConfig\s*=\s*/i, "")
+          .replace(/;\s*$/, "");
+        // Quote unquoted keys if pasted as JS object literal
+        cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+        // Remove trailing commas
+        cleaned = cleaned.replace(/,\s*([}\]])/g, "$1");
+        const parsed = JSON.parse(cleaned);
+        if (!parsed.apiKey || !parsed.projectId) {
+          throw new Error("Config must include at least apiKey and projectId.");
+        }
+        const ok = await initFirebase(parsed);
+        if (ok) {
+          setupModal.classList.add("hidden");
+          showToast("Connected to Firebase multiplayer!", "success");
+        }
+      } catch (err) {
+        errEl.textContent = "Could not parse config: " + err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // =========================================================================
+    // 7. SAVED BOARDS SUBSCRIPTION (PRIVATE USER COLLECTION)
+    // =========================================================================
+    function subscribeSavedBoards() {
+      if (!currentUser || !db) return;
+      if (unsubscribeSavedBoards) unsubscribeSavedBoards();
+
+      unsubscribeSavedBoards = onSnapshot(
+        userBoardsColRef(currentUser.uid),
+        (snapshot) => {
+          savedBoards = snapshot.docs
+            .map((d) => ({ id: d.id, ...d.data() }))
+            .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+          refreshBoardSelectors();
+        },
+        (err) => {
+          console.warn("Saved boards listener warning:", err);
+        }
+      );
+    }
+
+    function refreshBoardSelectors() {
+      const hostSelect = document.getElementById("select-host-board");
+      const prevHostVal = hostSelect.value;
+      hostSelect.innerHTML = `<option value="__default__">Default: Family Trivia Night</option>`;
+      savedBoards.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = `Custom: ${b.name || "Untitled Board"}`;
+        hostSelect.appendChild(opt);
+      });
+      if ([...hostSelect.options].some((o) => o.value === prevHostVal)) {
+        hostSelect.value = prevHostVal;
+      }
+
+      const builderSelect = document.getElementById("builder-saved-select");
+      builderSelect.innerHTML = `<option value="">-- Unsaved / New --</option>`;
+      savedBoards.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = b.name || "Untitled Board";
+        builderSelect.appendChild(opt);
+      });
+      builderSelect.value = builderSelectedId;
+      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId);
+    }
+
+    // =========================================================================
+    // 8. HOSTING & JOINING ROOMS
+    // =========================================================================
+    function subscribeToRoom(code) {
+      if (unsubscribeRoom) unsubscribeRoom();
+      currentRoomCode = code.toUpperCase();
+
+      unsubscribeRoom = onSnapshot(
+        roomDocRef(currentRoomCode),
+        (snap) => {
+          if (!snap.exists()) {
+            showToast("The host closed this game room.", "warn");
+            leaveRoom();
+            return;
+          }
+          const prevData = roomData;
+          roomData = snap.data();
+
+          // Audio cues on state transitions
+          if (roomData.buzzedPlayerUid && roomData.buzzedPlayerUid !== lastBuzzedUid) {
+            playSound("buzz");
+          }
+          if (currentRole === "player" && roomData.buzzerState === "open" && lastBuzzerState !== "open") {
+            playSound("unlock");
+          }
+          lastBuzzedUid = roomData.buzzedPlayerUid || null;
+          lastBuzzerState = roomData.buzzerState || null;
+
+          if (currentRole === "host") {
+            if (prevData && Object.keys(roomData.players || {}).length > Object.keys(prevData.players || {}).length) {
+              playSound("join");
+            }
+            renderHostView();
+          } else if (currentRole === "player") {
+            renderPlayerView();
+          }
+        },
+        (err) => {
+          console.error("Room snapshot error:", err);
+          showToast("Live sync error: " + err.message, "error");
+        }
+      );
+    }
+
+    document.getElementById("btn-host-game").addEventListener("click", async () => {
+      if (!currentUser || !db) return;
+      getAudioContext();
+
+      const selectedBoardId = document.getElementById("select-host-board").value;
+      let boardToUse = createDefaultBoard();
+      if (selectedBoardId !== "__default__") {
+        const found = savedBoards.find((b) => b.id === selectedBoardId);
+        if (found) {
+          boardToUse = {
+            name: found.name || "Custom Trivia",
+            categories: JSON.parse(JSON.stringify(found.categories || []))
+          };
+        }
+      }
+
+      const hostBtn = document.getElementById("btn-host-game");
+      hostBtn.disabled = true;
+
+      try {
+        let code = generateRoomCode();
+        // Ensure code is fresh
+        const existing = await getDoc(roomDocRef(code));
+        if (existing.exists()) code = generateRoomCode();
+
+        const initialRoom = {
+          roomCode: code,
+          hostUid: currentUser.uid,
+          boardName: boardToUse.name || "Family Jeopardy!",
+          categoriesJson: JSON.stringify(boardToUse.categories),
+          usedClues: {},
+          activeClue: null,
+          buzzerState: "idle", // idle | locked | open | buzzed
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          players: {},
+          createdAt: Date.now(),
+          updatedAt: Date.now()
+        };
+
+        await setDoc(roomDocRef(code), initialRoom);
+        currentRole = "host";
+        roomData = initialRoom;
+        switchView("host");
+        subscribeToRoom(code);
+        showToast(`Room ${code} is live! Share the code with your family.`, "success");
+      } catch (err) {
+        console.error("Host room creation error:", err);
+        showToast("Could not create room: " + err.message, "error");
+      } finally {
+        hostBtn.disabled = false;
+      }
+    });
+
+    document.getElementById("btn-join-game").addEventListener("click", async () => {
+      if (!currentUser || !db) return;
+      getAudioContext();
+
+      const nameInput = document.getElementById("input-player-name");
+      const codeInput = document.getElementById("input-room-code");
+      const playerName = nameInput.value.trim();
+      const code = codeInput.value.trim().toUpperCase();
+
+      if (!playerName) {
+        showToast("Please enter your name first.", "warn");
+        nameInput.focus();
+        return;
+      }
+      if (code.length !== 4) {
+        showToast("Enter the 4-letter Room Code shown on the host screen.", "warn");
+        codeInput.focus();
+        return;
+      }
+
+      const joinBtn = document.getElementById("btn-join-game");
+      joinBtn.disabled = true;
+
+      try {
+        const ref = roomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`Room "${code}" not found. Check the code and try again.`, "error");
+          return;
+        }
+
+        const data = snap.data();
+        const existingPlayer = data.players?.[currentUser.uid];
+        await updateDoc(ref, {
+          [`players.${currentUser.uid}`]: {
+            uid: currentUser.uid,
+            name: playerName,
+            score: existingPlayer ? existingPlayer.score : 0,
+            joinedAt: existingPlayer ? existingPlayer.joinedAt : Date.now()
+          },
+          updatedAt: Date.now()
+        });
+
+        currentRole = "player";
+        playSound("join");
+        switchView("player");
+        subscribeToRoom(code);
+        showToast(`Joined Room ${code} as ${playerName}!`, "success");
+      } catch (err) {
+        console.error("Join room error:", err);
+        showToast("Could not join room: " + err.message, "error");
+      } finally {
+        joinBtn.disabled = false;
+      }
+    });
+
+    function leaveRoom() {
+      if (unsubscribeRoom) {
+        unsubscribeRoom();
+        unsubscribeRoom = null;
+      }
+      currentRole = null;
+      currentRoomCode = null;
+      roomData = null;
+      lastBuzzedUid = null;
+      lastBuzzerState = null;
+      document.getElementById("modal-clue").classList.add("hidden");
+      switchView("lobby");
+    }
+
+    document.getElementById("btn-host-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Exit Host Screen?", "Leave this game room and return to the main lobby?", "Exit Room");
+      if (ok) leaveRoom();
+    });
+
+    document.getElementById("btn-player-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Leave Game?", "Disconnect your buzzer and return to the lobby?", "Leave");
+      if (ok) leaveRoom();
+    });
+
+    // Copy Room Code using execCommand for iframe + browser compatibility
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      if (!currentRoomCode) return;
+      const temp = document.createElement("textarea");
+      temp.value = currentRoomCode;
+      temp.style.position = "fixed";
+      temp.style.opacity = "0";
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied Room Code: ${currentRoomCode}`, "success");
+      } catch {
+        showToast(`Room Code: ${currentRoomCode}`, "info");
+      }
+      temp.remove();
+    });
+
+    // =========================================================================
+    // 9. HOST VIEW RENDERING & GAMEPLAY CONTROLS
+    // =========================================================================
+    function getRoomCategories() {
+      if (!roomData?.categoriesJson) return [];
+      try {
+        return JSON.parse(roomData.categoriesJson);
+      } catch {
+        return [];
+      }
+    }
+
+    function renderHostView() {
+      if (!roomData) return;
+      document.getElementById("host-board-title").textContent = roomData.boardName || "Family Jeopardy!";
+      document.getElementById("host-room-code").textContent = roomData.roomCode || currentRoomCode;
+
+      const categories = getRoomCategories();
+      const grid = document.getElementById("host-board-grid");
+      const numCols = Math.max(1, categories.length);
+      grid.style.gridTemplateColumns = `repeat(${numCols}, minmax(0, 1fr))`;
+
+      const maxRows = categories.reduce((max, cat) => Math.max(max, (cat.clues || []).length), 0);
+      const usedClues = roomData.usedClues || {};
+
+      let html = "";
+      // Category Headers
+      categories.forEach((cat) => {
+        html += `
+          <div class="jeopardy-header-cell rounded-xl sm:rounded-2xl p-2 sm:p-3.5 min-h-[64px] sm:min-h-[82px] flex items-center justify-center text-center">
+            <span class="font-display text-xs sm:text-base md:text-lg font-bold uppercase text-white leading-tight break-words">
+              ${escapeHtml(cat.title || "Category")}
+            </span>
+          </div>
+        `;
+      });
+
+      // Clue Tiles row by row
+      for (let r = 0; r < maxRows; r++) {
+        for (let c = 0; c < categories.length; c++) {
+          const clue = categories[c].clues?.[r];
+          const clueKey = `${c}_${r}`;
+          if (!clue) {
+            html += `<div class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] opacity-30"></div>`;
+          } else if (usedClues[clueKey]) {
+            html += `
+              <button disabled class="jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] flex items-center justify-center cursor-default">
+                <span class="text-slate-600 text-xs font-bold">—</span>
+              </button>
+            `;
+          } else {
+            html += `
+              <button
+                data-cat="${c}"
+                data-row="${r}"
+                class="clue-tile-btn jeopardy-tile rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[78px] flex items-center justify-center cursor-pointer"
+              >
+                <span class="font-display text-xl sm:text-3xl md:text-4xl font-bold text-amber-300 gold-text-shadow">
+                  $${Number(clue.value) || 0}
+                </span>
+              </button>
+            `;
+          }
+        }
+      }
+      grid.innerHTML = html;
+
+      // Bind tile clicks
+      grid.querySelectorAll(".clue-tile-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = Number(btn.dataset.cat);
+          const r = Number(btn.dataset.row);
+          openClue(c, r);
+        });
+      });
+
+      renderHostScoreboard();
+      renderHostClueModal();
+    }
+
+    function renderHostScoreboard() {
+      const playersObj = roomData?.players || {};
+      const playersList = Object.values(playersObj).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const countEl = document.getElementById("host-player-count");
+      const boardEl = document.getElementById("host-scoreboard");
+
+      countEl.textContent = `${playersList.length} ${playersList.length === 1 ? "Player" : "Players"}`;
+
+      if (playersList.length === 0) {
+        boardEl.innerHTML = `<p class="text-xs text-slate-400 italic">Waiting for family members to join with Room Code <span class="text-amber-300 font-mono font-bold">${escapeHtml(currentRoomCode)}</span>...</p>`;
+        return;
+      }
+
+      boardEl.innerHTML = playersList
+        .map((p) => {
+          const isBuzzed = roomData.buzzedPlayerUid === p.uid;
+          const borderCls = isBuzzed
+            ? "border-amber-400 bg-amber-400/20 shadow-[0_0_18px_rgba(251,191,36,0.35)]"
+            : "border-blue-400/25 bg-slate-950/80";
+          const scoreColor = (p.score || 0) < 0 ? "text-rose-400" : "text-amber-300";
+          return `
+            <div class="flex items-center gap-3 px-3.5 py-2 rounded-2xl border ${borderCls} transition">
+              <div>
+                <p class="text-xs sm:text-sm font-bold text-white leading-tight">${escapeHtml(p.name)}</p>
+                <p class="font-display text-lg font-bold ${scoreColor} leading-tight">${formatMoney(p.score)}</p>
+              </div>
+              <div class="flex flex-col gap-1">
+                <button data-uid="${escapeHtml(p.uid)}" data-delta="100" class="score-adj-btn px-2 py-0.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 text-emerald-300 text-[11px] font-bold transition">+100</button>
+                <button data-uid="${escapeHtml(p.uid)}" data-delta="-100" class="score-adj-btn px-2 py-0.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/40 text-rose-300 text-[11px] font-bold transition">-100</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      boardEl.querySelectorAll(".score-adj-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser || !db || !currentRoomCode) return;
+          const uid = btn.dataset.uid;
+          const delta = Number(btn.dataset.delta);
+          const currentScore = roomData?.players?.[uid]?.score || 0;
+          try {
+            await updateDoc(roomDocRef(currentRoomCode), {
+              [`players.${uid}.score`]: currentScore + delta,
+              updatedAt: Date.now()
+            });
+          } catch (err) {
+            showToast("Score update failed: " + err.message, "error");
+          }
+        });
+      });
+    }
+
+    async function openClue(catIdx, rowIdx) {
+      if (!currentUser || !db || !currentRoomCode) return;
+      const categories = getRoomCategories();
+      const category = categories[catIdx];
+      const clue = category?.clues?.[rowIdx];
+      if (!clue) return;
+
+      const clueKey = `${catIdx}_${rowIdx}`;
+      if (clue.dailyDouble) playSound("dailyDouble");
+
+      document.getElementById("clue-answer-box").classList.add("hidden");
+      document.getElementById("input-dd-wager").value = Math.max(Number(clue.value) || 200, 200);
+
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          activeClue: {
+            key: clueKey,
+            category: category.title || "Trivia",
+            value: Number(clue.value) || 200,
+            question: clue.question || "",
+            answer: clue.answer || "",
+            dailyDouble: Boolean(clue.dailyDouble)
+          },
+          buzzerState: "locked",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Could not open clue: " + err.message, "error");
+      }
+    }
+
+    function getActiveCluePointValue() {
+      const clue = roomData?.activeClue;
+      if (!clue) return 0;
+      if (clue.dailyDouble) {
+        const wager = parseInt(document.getElementById("input-dd-wager").value, 10);
+        return Number.isFinite(wager) && wager >= 0 ? wager : clue.value;
+      }
+      return Number(clue.value) || 0;
+    }
+
+    function renderHostClueModal() {
+      const modal = document.getElementById("modal-clue");
+      const clue = roomData?.activeClue;
+      if (!clue) {
+        modal.classList.add("hidden");
+        return;
+      }
+      modal.classList.remove("hidden");
+
+      document.getElementById("clue-modal-category").textContent = clue.category || "Category";
+      document.getElementById("clue-modal-value").textContent = `$${Number(clue.value) || 0}`;
+      document.getElementById("clue-modal-question").textContent = clue.question || "";
+      document.getElementById("clue-modal-answer").textContent = clue.answer || "";
+
+      const isDD = Boolean(clue.dailyDouble);
+      document.getElementById("clue-modal-dd-badge").classList.toggle("hidden", !isDD);
+      document.getElementById("clue-dd-wager-bar").classList.toggle("hidden", !isDD);
+
+      const pts = getActiveCluePointValue();
+      document.querySelectorAll(".judge-value-text").forEach((el) => {
+        el.textContent = pts.toLocaleString();
+      });
+
+      const state = roomData.buzzerState || "locked";
+      document.getElementById("buzzer-state-locked").classList.toggle("hidden", state !== "locked");
+      document.getElementById("buzzer-state-open").classList.toggle("hidden", state !== "open");
+      document.getElementById("buzzer-state-buzzed").classList.toggle("hidden", state !== "buzzed");
+
+      if (state === "buzzed") {
+        document.getElementById("buzzed-player-name").textContent = roomData.buzzedPlayerName || "Player";
+      }
+
+      // Locked out players
+      const lockedOut = roomData.lockedOutUids || [];
+      const bar = document.getElementById("locked-out-bar");
+      const listEl = document.getElementById("locked-out-list");
+      bar.classList.toggle("hidden", lockedOut.length === 0);
+      listEl.innerHTML = lockedOut
+        .map((uid) => {
+          const name = roomData.players?.[uid]?.name || "Player";
+          return `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-semibold">${escapeHtml(name)}</span>`;
+        })
+        .join("");
+    }
+
+    document.getElementById("input-dd-wager").addEventListener("input", () => {
+      const pts = getActiveCluePointValue();
+      document.querySelectorAll(".judge-value-text").forEach((el) => {
+        el.textContent = pts.toLocaleString();
+      });
+    });
+
+    document.getElementById("btn-toggle-answer").addEventListener("click", () => {
+      document.getElementById("clue-answer-box").classList.toggle("hidden");
+    });
+
     async function unlockBuzzers() {
       if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
       const unlockBtn = document.getElementById("btn-unlock-buzzers");
@@ -616,7 +1484,224 @@
     });
 
     document.getElementById("btn-judge-correct").addEventListener("click", async () => {
-// ... existing code ... -->
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const uid = roomData.buzzedPlayerUid;
+      const pts = getActiveCluePointValue();
+      const clueKey = roomData.activeClue.key;
+      const currentScore = roomData.players?.[uid]?.score || 0;
+      playSound("correct");
+
+      try {
+        const updates = {
+          [`usedClues.${clueKey}`]: true,
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        };
+        if (uid && roomData.players?.[uid]) {
+          updates[`players.${uid}.score`] = currentScore + pts;
+        }
+        await updateDoc(roomDocRef(currentRoomCode), updates);
+      } catch (err) {
+        showToast("Error awarding points: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-judge-incorrect").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const uid = roomData.buzzedPlayerUid;
+      const pts = getActiveCluePointValue();
+      const currentScore = roomData.players?.[uid]?.score || 0;
+      const lockedOut = Array.from(new Set([...(roomData.lockedOutUids || []), ...(uid ? [uid] : [])]));
+      playSound("incorrect");
+
+      try {
+        const updates = {
+          buzzerState: "open",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: lockedOut,
+          updatedAt: Date.now()
+        };
+        if (uid && roomData.players?.[uid]) {
+          updates[`players.${uid}.score`] = currentScore - pts;
+        }
+        await updateDoc(roomDocRef(currentRoomCode), updates);
+      } catch (err) {
+        showToast("Error updating score: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-no-answer").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const clueKey = roomData.activeClue.key;
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          [`usedClues.${clueKey}`]: true,
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Error closing clue: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-host-reset-board").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode) return;
+      const ok = await showConfirm("Reset All Clues?", "This will restore every tile on the board so you can play again. Player scores will stay as they are.", "Reset Clues");
+      if (!ok) return;
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          usedClues: {},
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+        showToast("All clues reset!", "success");
+      } catch (err) {
+        showToast("Reset failed: " + err.message, "error");
+      }
+    });
+
+    // Spacebar shortcut for Host to unlock buzzers
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space") return;
+      if (currentRole !== "host" || !roomData?.activeClue) return;
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (!document.getElementById("modal-builder").classList.contains("hidden")) return;
+      if (roomData.buzzerState === "locked") {
+        e.preventDefault();
+        unlockBuzzers();
+      }
+    });
+
+    // =========================================================================
+    // 10. PLAYER MOBILE BUZZER VIEW & ATOMIC BUZZ TRANSACTION
+    // =========================================================================
+    function renderPlayerView() {
+      if (!roomData || !currentUser) return;
+
+      const me = roomData.players?.[currentUser.uid];
+      document.getElementById("player-header-name").textContent = me?.name || "Player";
+      document.getElementById("player-header-room").textContent = roomData.roomCode || currentRoomCode;
+      document.getElementById("player-header-score").textContent = formatMoney(me?.score || 0);
+
+      const metaEl = document.getElementById("player-clue-meta");
+      const textEl = document.getElementById("player-clue-text");
+      const btn = document.getElementById("btn-player-buzz");
+      const iconEl = document.getElementById("buzzer-btn-icon");
+      const labelEl = document.getElementById("buzzer-btn-label");
+      const subEl = document.getElementById("buzzer-btn-sub");
+
+      const clue = roomData.activeClue;
+      const state = roomData.buzzerState || "idle";
+      const isLockedOut = (roomData.lockedOutUids || []).includes(currentUser.uid);
+
+      // Reset buzzer visual classes
+      btn.classList.remove("buzzer-ready", "buzzer-locked", "buzzer-won", "buzzer-disabled", "buzzer-locked-out");
+
+      if (!clue || state === "idle") {
+        metaEl.textContent = "Waiting for Host";
+        textEl.textContent = "The host is choosing the next clue on the main board.";
+        btn.disabled = true;
+        btn.classList.add("buzzer-disabled");
+        iconEl.textContent = "⏳";
+        labelEl.textContent = "WAIT";
+        subEl.textContent = "No active clue";
+      } else {
+        metaEl.textContent = `${clue.category} • $${clue.value}${clue.dailyDouble ? " • ★ DAILY DOUBLE" : ""}`;
+        textEl.textContent = clue.question;
+
+        if (state === "locked") {
+          btn.disabled = true;
+          btn.classList.add("buzzer-locked");
+          iconEl.textContent = "👂";
+          labelEl.textContent = "LISTEN";
+          subEl.textContent = "Wait for host to unlock";
+        } else if (state === "open") {
+          if (isLockedOut) {
+            btn.disabled = true;
+            btn.classList.add("buzzer-locked-out");
+            iconEl.textContent = "🚫";
+            labelEl.textContent = "LOCKED OUT";
+            subEl.textContent = "Already tried this clue";
+          } else {
+            btn.disabled = false;
+            btn.classList.add("buzzer-ready");
+            iconEl.textContent = "⚡";
+            labelEl.textContent = "BUZZ IN!";
+            subEl.textContent = "Tap now!";
+          }
+        } else if (state === "buzzed") {
+          btn.disabled = true;
+          if (roomData.buzzedPlayerUid === currentUser.uid) {
+            btn.classList.add("buzzer-won");
+            iconEl.textContent = "🏆";
+            labelEl.textContent = "YOU'RE UP!";
+            subEl.textContent = "Give your answer!";
+          } else {
+            btn.classList.add("buzzer-disabled");
+            iconEl.textContent = "🔒";
+            labelEl.textContent = "LOCKED";
+            subEl.textContent = `${roomData.buzzedPlayerName || "Someone"} buzzed first!`;
+          }
+        }
+      }
+
+      // Render mini leaderboard
+      const players = Object.values(roomData.players || {}).sort((a, b) => (b.score || 0) - (a.score || 0));
+      document.getElementById("player-leaderboard").innerHTML = players
+        .map((p) => {
+          const isMe = p.uid === currentUser.uid;
+          return `
+            <div class="shrink-0 px-3 py-1.5 rounded-xl border ${isMe ? "border-amber-400/70 bg-amber-400/15" : "border-slate-700 bg-slate-950/70"} text-xs">
+              <span class="font-bold ${isMe ? "text-amber-200" : "text-slate-200"}">${escapeHtml(p.name)}</span>
+              <span class="ml-1.5 font-mono font-bold ${(p.score || 0) < 0 ? "text-rose-400" : "text-emerald-300"}">${formatMoney(p.score)}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    async function playerBuzzIn() {
+      if (!currentUser || !db || !currentRoomCode || !roomData) return;
+      if (roomData.buzzerState !== "open") return;
+      if ((roomData.lockedOutUids || []).includes(currentUser.uid)) return;
+
+      const btn = document.getElementById("btn-player-buzz");
+      btn.disabled = true;
+      getAudioContext();
+
+      try {
+        const ref = roomDocRef(currentRoomCode);
+        const won = await runTransaction(db, async (tx) => {
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return false;
+          const data = snap.data();
+          if (data.buzzerState !== "open") return false;
+          if ((data.lockedOutUids || []).includes(currentUser.uid)) return false;
+
+          const playerName = data.players?.[currentUser.uid]?.name || "Player";
+          tx.update(ref, {
+            buzzerState: "buzzed",
+            buzzedPlayerUid: currentUser.uid,
+            buzzedPlayerName: playerName,
+            updatedAt: Date.now()
+          });
+          return true;
+        });
+
         if (won) {
           playSound("buzz");
           if (navigator.vibrate) navigator.vibrate(120);
@@ -647,5 +1732,295 @@
       }
     });
 
-    // Leave Room Handlers
-// ... existing code ... -->
+    // =========================================================================
+    // 11. CUSTOM BOARD BUILDER (CREATE, EDIT, SAVE, IMPORT/EXPORT JSON)
+    // =========================================================================
+    function openBuilder(fromHost = false) {
+      builderOpenedFromHost = fromHost;
+      document.getElementById("btn-builder-apply-live").classList.toggle("hidden", !fromHost);
+
+      if (fromHost && roomData) {
+        builderSelectedId = "";
+        builderDraft = {
+          name: roomData.boardName || "Live Trivia Board",
+          categories: JSON.parse(JSON.stringify(getRoomCategories()))
+        };
+      } else if (!builderDraft || !builderDraft.categories?.length) {
+        builderDraft = createDefaultBoard();
+      }
+
+      renderBuilder();
+      document.getElementById("modal-builder").classList.remove("hidden");
+    }
+
+    function renderBuilder() {
+      document.getElementById("builder-board-name").value = builderDraft.name || "";
+      document.getElementById("builder-saved-select").value = builderSelectedId;
+      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !builderSelectedId);
+
+      const container = document.getElementById("builder-categories-container");
+      container.innerHTML = builderDraft.categories
+        .map((cat, cIdx) => {
+          const cluesHtml = (cat.clues || [])
+            .map((clue, rIdx) => `
+              <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start bg-slate-950/75 border border-slate-800 rounded-2xl p-3">
+                <div class="lg:col-span-2 flex items-center gap-2">
+                  <div class="flex-1">
+                    <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Points</label>
+                    <input type="number" step="100" min="0" value="${Number(clue.value) || 200}" data-cat="${cIdx}" data-row="${rIdx}" data-field="value" class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-2.5 py-1.5 text-sm font-bold text-amber-300 focus:border-amber-400 focus:outline-none" />
+                  </div>
+                  <label class="flex flex-col items-center gap-1 pt-3 cursor-pointer" title="Mark as Daily Double">
+                    <input type="checkbox" ${clue.dailyDouble ? "checked" : ""} data-cat="${cIdx}" data-row="${rIdx}" data-field="dailyDouble" class="builder-clue-checkbox w-4 h-4 accent-amber-400" />
+                    <span class="text-[10px] font-bold text-amber-300">DD</span>
+                  </label>
+                </div>
+                <div class="lg:col-span-5">
+                  <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Clue / Question</label>
+                  <input type="text" value="${escapeHtml(clue.question)}" data-cat="${cIdx}" data-row="${rIdx}" data-field="question" placeholder="Enter clue text..." class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-white focus:border-amber-400 focus:outline-none" />
+                </div>
+                <div class="lg:col-span-4">
+                  <label class="block text-[10px] uppercase text-slate-400 font-bold mb-1">Correct Answer</label>
+                  <input type="text" value="${escapeHtml(clue.answer)}" data-cat="${cIdx}" data-row="${rIdx}" data-field="answer" placeholder="What is...?" class="builder-clue-input w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm text-emerald-300 focus:border-emerald-400 focus:outline-none" />
+                </div>
+                <div class="lg:col-span-1 flex justify-end lg:pt-5">
+                  <button data-cat="${cIdx}" data-row="${rIdx}" class="btn-del-clue px-2.5 py-1.5 rounded-xl bg-rose-950/60 hover:bg-rose-800/70 text-rose-300 text-xs font-bold transition" title="Remove clue">✕</button>
+                </div>
+              </div>
+            `)
+            .join("");
+
+          return `
+            <div class="bg-slate-900/90 border border-blue-400/25 rounded-3xl p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+                  <span class="px-2.5 py-1 rounded-lg bg-blue-900/80 text-blue-200 text-xs font-bold">Cat ${cIdx + 1}</span>
+                  <input type="text" value="${escapeHtml(cat.title)}" data-cat="${cIdx}" placeholder="Category Title" class="builder-cat-title flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-1.5 text-sm font-bold text-white" />
+                </div>
+                <div class="flex items-center gap-2">
+                  <button data-cat="${cIdx}" class="btn-add-clue px-3 py-1.5 rounded-xl bg-blue-600/30 hover:bg-blue-600/50 border border-blue-400/40 text-blue-200 text-xs font-bold transition">+ Add Clue</button>
+                  <button data-cat="${cIdx}" class="btn-del-cat px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold transition">Delete Category</button>
+                </div>
+              </div>
+              <div class="space-y-2">${cluesHtml}</div>
+            </div>
+          `;
+        })
+        .join("");
+
+      // Bind builder inputs
+      container.querySelectorAll(".builder-cat-title").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          builderDraft.categories[Number(e.target.dataset.cat)].title = e.target.value;
+        });
+      });
+
+      container.querySelectorAll(".builder-clue-input").forEach((input) => {
+        input.addEventListener("input", (e) => {
+          const c = Number(e.target.dataset.cat);
+          const r = Number(e.target.dataset.row);
+          const field = e.target.dataset.field;
+          builderDraft.categories[c].clues[r][field] = field === "value" ? Number(e.target.value) || 0 : e.target.value;
+        });
+      });
+
+      container.querySelectorAll(".builder-clue-checkbox").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const c = Number(e.target.dataset.cat);
+          const r = Number(e.target.dataset.row);
+          builderDraft.categories[c].clues[r].dailyDouble = e.target.checked;
+        });
+      });
+
+      container.querySelectorAll(".btn-add-clue").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = Number(btn.dataset.cat);
+          const clues = builderDraft.categories[c].clues;
+          const nextVal = clues.length > 0 ? (Number(clues[clues.length - 1].value) || 200) + 200 : 200;
+          clues.push({ value: nextVal, question: "", answer: "", dailyDouble: false });
+          renderBuilder();
+        });
+      });
+
+      container.querySelectorAll(".btn-del-clue").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = Number(btn.dataset.cat);
+          const r = Number(btn.dataset.row);
+          if (builderDraft.categories[c].clues.length <= 1) {
+            showToast("Each category needs at least 1 clue.", "warn");
+            return;
+          }
+          builderDraft.categories[c].clues.splice(r, 1);
+          renderBuilder();
+        });
+      });
+
+      container.querySelectorAll(".btn-del-cat").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const c = Number(btn.dataset.cat);
+          if (builderDraft.categories.length <= 1) {
+            showToast("A board needs at least 1 category.", "warn");
+            return;
+          }
+          builderDraft.categories.splice(c, 1);
+          renderBuilder();
+        });
+      });
+
+      document.getElementById("btn-builder-add-category").disabled = builderDraft.categories.length >= 6;
+    }
+
+    document.getElementById("builder-board-name").addEventListener("input", (e) => {
+      builderDraft.name = e.target.value;
+    });
+
+    document.getElementById("btn-open-builder-lobby").addEventListener("click", () => openBuilder(false));
+    document.getElementById("btn-host-edit-board").addEventListener("click", () => openBuilder(true));
+    document.getElementById("btn-builder-close").addEventListener("click", () => {
+      document.getElementById("modal-builder").classList.add("hidden");
+    });
+
+    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
+      if (builderDraft.categories.length >= 6) {
+        showToast("Maximum of 6 categories per board.", "warn");
+        return;
+      }
+      builderDraft.categories.push({
+        title: `Category ${builderDraft.categories.length + 1}`,
+        clues: [
+          { value: 200, question: "", answer: "", dailyDouble: false },
+          { value: 400, question: "", answer: "", dailyDouble: false },
+          { value: 600, question: "", answer: "", dailyDouble: false }
+        ]
+      });
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-new").addEventListener("click", () => {
+      builderSelectedId = "";
+      builderDraft = createBlankBoard();
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-defaults").addEventListener("click", () => {
+      builderSelectedId = "";
+      builderDraft = createDefaultBoard();
+      renderBuilder();
+    });
+
+    document.getElementById("builder-saved-select").addEventListener("change", (e) => {
+      const id = e.target.value;
+      builderSelectedId = id;
+      if (id) {
+        const found = savedBoards.find((b) => b.id === id);
+        if (found) {
+          builderDraft = {
+            name: found.name || "Untitled Board",
+            categories: JSON.parse(JSON.stringify(found.categories || []))
+          };
+        }
+      }
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-save").addEventListener("click", async () => {
+      if (!currentUser || !db) {
+        showToast("Connect multiplayer first to save boards to your account, or use Export JSON.", "warn");
+        return;
+      }
+      const boardName = (builderDraft.name || "").trim() || "Untitled Trivia Board";
+      const boardId = builderSelectedId || `board_${Date.now()}`;
+      try {
+        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", boardId), {
+          name: boardName,
+          categories: builderDraft.categories,
+          updatedAt: Date.now()
+        });
+        builderSelectedId = boardId;
+        showToast(`Saved "${boardName}"!`, "success");
+      } catch (err) {
+        showToast("Could not save board: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-builder-delete-saved").addEventListener("click", async () => {
+      if (!currentUser || !db || !builderSelectedId) return;
+      const ok = await showConfirm("Delete Saved Board?", "Are you sure you want to permanently delete this saved board?", "Delete");
+      if (!ok) return;
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "customBoards", builderSelectedId));
+        builderSelectedId = "";
+        builderDraft = createDefaultBoard();
+        renderBuilder();
+        showToast("Saved board deleted.", "info");
+      } catch (err) {
+        showToast("Could not delete board: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-builder-apply-live").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || currentRole !== "host") return;
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          boardName: (builderDraft.name || "").trim() || "Family Jeopardy!",
+          categoriesJson: JSON.stringify(builderDraft.categories),
+          updatedAt: Date.now()
+        });
+        document.getElementById("modal-builder").classList.add("hidden");
+        showToast("Live game board updated!", "success");
+      } catch (err) {
+        showToast("Could not update live board: " + err.message, "error");
+      }
+    });
+
+    // Export / Import JSON
+    document.getElementById("btn-builder-export").addEventListener("click", () => {
+      const dataStr = JSON.stringify(builderDraft, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (builderDraft.name || "family-jeopardy-board").toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      a.href = url;
+      a.download = `${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast("Exported board as JSON!", "success");
+    });
+
+    document.getElementById("btn-builder-import").addEventListener("click", () => {
+      document.getElementById("input-import-json").click();
+    });
+
+    document.getElementById("input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+            throw new Error("Invalid board JSON: missing categories array.");
+          }
+          builderSelectedId = "";
+          builderDraft = {
+            name: parsed.name || file.name.replace(/\.json$/i, ""),
+            categories: parsed.categories.slice(0, 6)
+          };
+          renderBuilder();
+          showToast(`Imported "${builderDraft.name}"!`, "success");
+        } catch (err) {
+          showToast("Import failed: " + err.message, "error");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    // =========================================================================
+    // 12. BOOT APPLICATION
+    // =========================================================================
+    initFirebase();
+  </script>
+</body>
+</html>
