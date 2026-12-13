@@ -1,84 +1,558 @@
-<!-- ... existing code ... -->
-<div class="flex justify-end gap-3">
-  <button id="confirm-cancel-btn"
-    class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Cancel</button>
-  <button id="confirm-ok-btn"
-    class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow-lg">Confirm</button>
-</div>
-</div>
-</div>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Family Jeopardy! — Live Multiplayer Trivia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --jeopardy-blue: #060ce9;
+      --jeopardy-deep: #02064d;
+      --jeopardy-gold: #f5c542;
+    }
 
-<!-- ==================== STANDALONE FIREBASE SETUP MODAL ==================== -->
-<div id="modal-firebase-setup"
-  class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-  <div
-    class="animate-modal bg-slate-900 border border-amber-400/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
-    <div class="flex items-start justify-between gap-3">
-      <div>
-        <h3 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Standalone Multiplayer Setup
-        </h3>
-        <p class="text-xs text-slate-300 mt-1">Connect your own free Firebase project to sync phones &amp; laptops
-          outside the preview.</p>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: radial-gradient(circle at top, #0d1b6e 0%, #050a2e 55%, #020416 100%);
+      min-height: 100dvh;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+    }
+
+    .jeopardy-tile {
+      background: linear-gradient(180deg, #0b19b8 0%, #060e7a 100%);
+      border: 2px solid rgba(147, 197, 253, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 6px 14px rgba(0, 0, 0, 0.45);
+      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .jeopardy-tile:hover:not(:disabled) {
+      transform: translateY(-2px) scale(1.015);
+      border-color: rgba(245, 197, 66, 0.85);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 10px 22px rgba(245, 197, 66, 0.22);
+    }
+
+    .jeopardy-tile:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .jeopardy-tile-used {
+      background: rgba(15, 23, 42, 0.45);
+      border: 2px solid rgba(51, 65, 85, 0.35);
+      box-shadow: none;
+    }
+
+    .jeopardy-header-cell {
+      background: linear-gradient(180deg, #1020c9 0%, #081185 100%);
+      border: 2px solid rgba(245, 197, 66, 0.35);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+    }
+
+    .gold-text-shadow {
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    /* Tactile 3D Buzzer Button */
+    .buzzer-btn {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    .buzzer-ready {
+      background: radial-gradient(circle at 35% 30%, #34d399 0%, #059669 60%, #065f46 100%);
+      box-shadow: 0 14px 0 #064e3b, 0 22px 45px rgba(16, 185, 129, 0.5), inset 0 4px 12px rgba(255, 255, 255, 0.4);
+      animation: pulse-ready 1.4s infinite;
+    }
+
+    .buzzer-ready:active {
+      transform: translateY(10px);
+      box-shadow: 0 4px 0 #064e3b, 0 8px 20px rgba(16, 185, 129, 0.4), inset 0 2px 6px rgba(255, 255, 255, 0.3);
+    }
+
+    .buzzer-locked {
+      background: radial-gradient(circle at 35% 30%, #fbbf24 0%, #d97706 65%, #92400e 100%);
+      box-shadow: 0 12px 0 #78350f, 0 16px 30px rgba(0, 0, 0, 0.45), inset 0 4px 10px rgba(255, 255, 255, 0.3);
+    }
+
+    .buzzer-won {
+      background: radial-gradient(circle at 35% 30%, #fde047 0%, #eab308 60%, #a16207 100%);
+      box-shadow: 0 12px 0 #713f12, 0 0 55px rgba(250, 204, 21, 0.75), inset 0 4px 14px rgba(255, 255, 255, 0.55);
+    }
+
+    .buzzer-disabled {
+      background: radial-gradient(circle at 35% 30%, #475569 0%, #334155 65%, #1e293b 100%);
+      box-shadow: 0 10px 0 #0f172a, 0 14px 25px rgba(0, 0, 0, 0.45), inset 0 2px 8px rgba(255, 255, 255, 0.15);
+    }
+
+    .buzzer-locked-out {
+      background: radial-gradient(circle at 35% 30%, #fb7185 0%, #e11d48 65%, #881337 100%);
+      box-shadow: 0 10px 0 #4c0519, 0 14px 25px rgba(225, 29, 72, 0.35), inset 0 2px 8px rgba(255, 255, 255, 0.2);
+    }
+
+    @keyframes pulse-ready {
+      0%, 100% { box-shadow: 0 14px 0 #064e3b, 0 0 28px rgba(16, 185, 129, 0.55), inset 0 4px 12px rgba(255, 255, 255, 0.4); }
+      50% { box-shadow: 0 14px 0 #064e3b, 0 0 58px rgba(52, 211, 153, 0.85), inset 0 4px 12px rgba(255, 255, 255, 0.5); }
+    }
+
+    @keyframes modal-pop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .animate-modal {
+      animation: modal-pop 0.18s ease-out forwards;
+    }
+
+    /* Custom subtle scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(245, 197, 66, 0.6); }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- ==================== GLOBAL TOAST CONTAINER ==================== -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== CUSTOM CONFIRM MODAL (NO alert/confirm) ==================== -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-[90] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="space-y-2">
+        <h3 id="confirm-title" class="font-display text-2xl font-bold text-amber-300 uppercase">Confirm Action</h3>
+        <p id="confirm-message" class="text-sm text-slate-300 leading-relaxed"></p>
       </div>
-      <button id="btn-close-setup" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
-    </div>
-
-    <ol
-      class="text-xs sm:text-sm text-blue-100/90 space-y-2 list-decimal list-inside bg-blue-950/50 border border-blue-400/20 rounded-2xl p-4">
-      <li>Go to <span class="text-amber-300 font-semibold">console.firebase.google.com</span> and create a free project.
-      </li>
-      <li>Open <span class="font-semibold text-white">Authentication → Sign-in method</span> and enable <span
-          class="text-emerald-300 font-semibold">Anonymous</span>.</li>
-      <li>Open <span class="font-semibold text-white">Firestore Database → Create database</span> (start in <span
-          class="text-emerald-300 font-semibold">Test mode</span>).</li>
-      <li>Go to <span class="font-semibold text-white">Project Settings → Your apps → Web (&lt;/&gt;)</span> and copy
-        your <code class="text-amber-300">firebaseConfig</code> object.</li>
-    </ol>
-
-    <div class="space-y-2">
-      <label for="input-firebase-config" class="block text-xs font-bold uppercase tracking-wider text-amber-200">
-        Paste your firebaseConfig here (for this session)
-      </label>
-      <textarea id="input-firebase-config" rows="6"
-        placeholder='{&#10;  "apiKey": "AIza...",&#10;  "authDomain": "your-app.firebaseapp.com",&#10;  "projectId": "your-app",&#10;  "storageBucket": "your-app.appspot.com",&#10;  "messagingSenderId": "123456789",&#10;  "appId": "1:123456789:web:abcdef"&#10;}'
-        class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 font-mono text-xs text-emerald-300"></textarea>
-      <p id="setup-config-error" class="hidden text-xs text-rose-400"></p>
-      <p class="text-[11px] text-slate-400">
-        Tip: To make it permanent on your laptop, paste those same values into <code
-          class="text-amber-300">MANUAL_FIREBASE_CONFIG</code> inside this HTML file.
-      </p>
-    </div>
-
-    <div class="flex justify-end gap-2.5 pt-2">
-      <button id="btn-cancel-setup"
-        class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Close</button>
-      <button id="btn-apply-firebase-config"
-        class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition shadow-lg">Connect
-        Multiplayer</button>
+      <div class="flex justify-end gap-3">
+        <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-medium transition">Cancel</button>
+        <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold transition shadow-lg">Confirm</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- ==================== VIEW 1: LANDING / LOBBY ==================== -->
-<!-- ... existing code ... -->
-<!-- Connection Status Footer -->
-<div class="mt-8 text-center text-xs text-blue-300/60 space-y-2">
-  <p id="auth-status-text">Initializing live multiplayer connection...</p>
-  <button id="btn-open-setup"
-    class="hidden mx-auto px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
-    ⚙️ Setup Multiplayer for Laptop / Phones
-  </button>
-  <p id="user-id-display" class="font-mono text-[11px] text-blue-300/45 break-all"></p>
-</div>
-</main>
-<!-- ... existing code ... -->
-// =========================================================================
-// 3. APPLICATION STATE & FIREBASE SETUP
-// =========================================================================
-// STANDALONE LAPTOP CONFIG:
-// If you exported this HTML file to your own computer, paste your Firebase
-// Web App config values below so you and your family can play across devices.
-const MANUAL_FIREBASE_CONFIG = {
+  <!-- ==================== STANDALONE FIREBASE SETUP MODAL ==================== -->
+  <div id="modal-firebase-setup" class="hidden fixed inset-0 z-[85] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="animate-modal bg-slate-900 border border-amber-400/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl space-y-4 max-h-[90dvh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Standalone Multiplayer Setup</h3>
+          <p class="text-xs text-slate-300 mt-1">Connect your own free Firebase project to sync phones &amp; laptops outside the preview.</p>
+        </div>
+        <button id="btn-close-setup" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
+
+      <ol class="text-xs sm:text-sm text-blue-100/90 space-y-2 list-decimal list-inside bg-blue-950/50 border border-blue-400/20 rounded-2xl p-4">
+        <li>Go to <span class="text-amber-300 font-semibold">console.firebase.google.com</span> and create a free project.</li>
+        <li>Open <span class="font-semibold text-white">Authentication → Sign-in method</span> and enable <span class="text-emerald-300 font-semibold">Anonymous</span>.</li>
+        <li>Open <span class="font-semibold text-white">Firestore Database → Create database</span> (start in <span class="text-emerald-300 font-semibold">Test mode</span>).</li>
+        <li>Go to <span class="font-semibold text-white">Project Settings → Your apps → Web (&lt;/&gt;)</span> and copy your <code class="text-amber-300">firebaseConfig</code> object.</li>
+      </ol>
+
+      <div class="space-y-2">
+        <label for="input-firebase-config" class="block text-xs font-bold uppercase tracking-wider text-amber-200">
+          Paste your firebaseConfig here (for this session)
+        </label>
+        <textarea
+          id="input-firebase-config"
+          rows="6"
+          placeholder='{&#10;  "apiKey": "AIza...",&#10;  "authDomain": "your-app.firebaseapp.com",&#10;  "projectId": "your-app",&#10;  "storageBucket": "your-app.appspot.com",&#10;  "messagingSenderId": "123456789",&#10;  "appId": "1:123456789:web:abcdef"&#10;}'
+          class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none p-3 font-mono text-xs text-emerald-300"
+        ></textarea>
+        <p id="setup-config-error" class="hidden text-xs text-rose-400"></p>
+        <p class="text-[11px] text-slate-400">
+          Tip: To make it permanent for GitHub Pages / your laptop, paste those values into <code class="text-amber-300">MANUAL_FIREBASE_CONFIG</code> at the top of the &lt;script&gt; inside this HTML file.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="btn-cancel-setup" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition">Close</button>
+        <button id="btn-apply-firebase-config" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-extrabold transition shadow-lg">Connect Multiplayer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 1: LANDING / LOBBY ==================== -->
+  <main id="view-lobby" class="min-h-[100dvh] flex flex-col justify-between p-4 sm:p-8 max-w-5xl mx-auto">
+    <!-- Top Sound Toggle -->
+    <div class="flex justify-end">
+      <button id="btn-mute-lobby" class="sound-toggle-btn px-3.5 py-2 rounded-xl bg-slate-900/70 hover:bg-slate-800 border border-blue-400/25 text-xs font-semibold text-blue-100 flex items-center gap-2 transition">
+        <span class="sound-icon">🔊</span>
+        <span class="sound-label">Sound On</span>
+      </button>
+    </div>
+
+    <!-- Hero Title -->
+    <div class="my-auto py-6">
+      <div class="text-center space-y-3 mb-10">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-400/15 border border-amber-400/35 text-amber-300 text-xs font-bold uppercase tracking-widest">
+          <span>⚡</span> Live Family Buzzer Edition
+        </div>
+        <h1 class="font-display text-5xl sm:text-7xl font-bold tracking-wider uppercase text-amber-300 gold-text-shadow">
+          Family Jeopardy!
+        </h1>
+        <p class="text-blue-200/85 text-sm sm:text-base max-w-xl mx-auto">
+          Display the board on your TV or laptop, and let everyone join from their phones to race to the buzzer.
+        </p>
+      </div>
+
+      <!-- Action Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Card 1: Host a Game -->
+        <section class="bg-slate-900/75 backdrop-blur-md border border-blue-400/25 rounded-3xl p-6 shadow-2xl flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-2xl">📺</div>
+            <h2 class="font-display text-2xl font-bold text-white uppercase">Host a Game</h2>
+            <p class="text-xs text-blue-200/75 leading-relaxed">
+              Open the trivia board on this screen and get a 4-letter Room Code for your family.
+            </p>
+            <div class="pt-1 space-y-1.5">
+              <label for="select-host-board" class="block text-[11px] font-bold uppercase tracking-wider text-amber-200/90">Trivia Board</label>
+              <select id="select-host-board" class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2.5 text-sm text-white">
+                <option value="__default__">Default: Family Trivia Night</option>
+              </select>
+            </div>
+          </div>
+          <button id="btn-host-game" disabled class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+            <span id="host-btn-label">Connecting...</span>
+          </button>
+        </section>
+
+        <!-- Card 2: Join with Buzzer -->
+        <section class="bg-slate-900/75 backdrop-blur-md border border-emerald-400/30 rounded-3xl p-6 shadow-2xl flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-400/20 border border-emerald-400/40 flex items-center justify-center text-2xl">🚨</div>
+            <h2 class="font-display text-2xl font-bold text-white uppercase">Join as Player</h2>
+            <p class="text-xs text-blue-200/75 leading-relaxed">
+              Enter your name and the 4-letter Room Code shown on the host screen to get your buzzer.
+            </p>
+            <div class="space-y-2.5 pt-1">
+              <input
+                id="input-player-name"
+                type="text"
+                maxlength="18"
+                placeholder="Your Name (e.g. Mom, Alex)"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder-slate-500"
+              />
+              <input
+                id="input-room-code"
+                type="text"
+                maxlength="4"
+                placeholder="ROOM CODE (4 letters)"
+                class="w-full rounded-xl bg-slate-950/90 border border-slate-700 focus:border-emerald-400 focus:outline-none px-3.5 py-2.5 text-sm font-mono font-bold uppercase tracking-[0.25em] text-amber-300 placeholder-slate-500 placeholder:tracking-normal placeholder:font-sans placeholder:font-normal"
+              />
+            </div>
+          </div>
+          <button id="btn-join-game" disabled class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+            <span id="join-btn-label">Connecting...</span>
+          </button>
+        </section>
+
+        <!-- Card 3: Create / Edit Custom Board -->
+        <section class="bg-slate-900/75 backdrop-blur-md border border-indigo-400/30 rounded-3xl p-6 shadow-2xl flex flex-col justify-between space-y-5">
+          <div class="space-y-3">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-400/20 border border-indigo-400/40 flex items-center justify-center text-2xl">✏️</div>
+            <h2 class="font-display text-2xl font-bold text-white uppercase">Custom Boards</h2>
+            <p class="text-xs text-blue-200/75 leading-relaxed">
+              Write your own categories, questions, answers, point values, and Daily Doubles. Save boards or share via JSON.
+            </p>
+            <div class="rounded-2xl bg-indigo-950/50 border border-indigo-400/20 p-3 text-xs text-indigo-200/85 space-y-1">
+              <p>• Up to 6 custom categories</p>
+              <p>• Toggle Daily Doubles on any clue</p>
+              <p>• Save &amp; switch boards anytime</p>
+            </div>
+          </div>
+          <button id="btn-open-builder-lobby" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-b from-indigo-400 to-indigo-600 hover:from-indigo-300 hover:to-indigo-500 text-white font-extrabold text-sm uppercase tracking-wider shadow-lg transition">
+            Create / Edit Board
+          </button>
+        </section>
+      </div>
+    </div>
+
+    <!-- Connection Status Footer -->
+    <div class="mt-8 text-center text-xs text-blue-300/60 space-y-2">
+      <p id="auth-status-text">Initializing live multiplayer connection...</p>
+      <button id="btn-open-setup" class="hidden mx-auto px-4 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-amber-200 text-xs font-bold transition">
+        ⚙️ Setup Multiplayer for Laptop / Phones
+      </button>
+      <p id="user-id-display" class="font-mono text-[11px] text-blue-300/45 break-all"></p>
+    </div>
+  </main>
+
+  <!-- ==================== VIEW 2: HOST GAME BOARD ==================== -->
+  <div id="view-host" class="hidden min-h-[100dvh] flex flex-col p-3 sm:p-5 max-w-[1440px] mx-auto gap-4">
+    <!-- Top Host Header -->
+    <header class="bg-slate-900/80 backdrop-blur-md border border-blue-400/25 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-xl">
+      <div class="flex items-center gap-3 flex-wrap">
+        <h1 id="host-board-title" class="font-display text-2xl sm:text-3xl font-bold text-amber-300 uppercase tracking-wide">Family Jeopardy!</h1>
+        <div class="flex items-center gap-2 bg-blue-950/90 border border-amber-400/45 rounded-xl px-3 py-1.5">
+          <span class="text-[11px] uppercase tracking-wider text-blue-200/80 font-semibold">Room Code</span>
+          <span id="host-room-code" class="font-mono text-xl font-extrabold text-amber-300 tracking-[0.2em]">----</span>
+          <button id="btn-copy-code" title="Copy Room Code" class="ml-1 px-2 py-1 rounded-lg bg-amber-400/20 hover:bg-amber-400/35 text-amber-200 text-xs font-bold transition">Copy</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-host-edit-board" class="px-3.5 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 text-white text-xs sm:text-sm font-bold transition">✏️ Edit Board</button>
+        <button id="btn-host-reset-board" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold transition">↺ Reset Clues</button>
+        <button id="btn-mute-host" class="sound-toggle-btn px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition">
+          <span class="sound-icon">🔊</span>
+          <span class="sound-label hidden sm:inline">Sound</span>
+        </button>
+        <button id="btn-host-leave" class="px-3.5 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/45 border border-rose-500/40 text-rose-200 text-xs sm:text-sm font-bold transition">Exit</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Trivia Board -->
+    <section class="flex-1 flex flex-col justify-center">
+      <div id="host-board-grid" class="grid gap-2 sm:gap-3 w-full"></div>
+    </section>
+
+    <!-- Live Scoreboard Footer -->
+    <section class="bg-slate-900/85 backdrop-blur-md border border-blue-400/25 rounded-2xl p-3.5 sm:p-4 shadow-xl">
+      <div class="flex items-center justify-between mb-2.5">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Live Scoreboard</span>
+          <span id="host-player-count" class="px-2 py-0.5 rounded-full bg-blue-900/80 text-blue-200 text-[11px] font-bold">0 Players</span>
+        </div>
+        <span class="text-[11px] text-blue-300/70 hidden sm:inline">Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 font-mono text-amber-300">Space</kbd> inside a clue to unlock buzzers</span>
+      </div>
+      <div id="host-scoreboard" class="flex flex-wrap gap-2.5">
+        <p class="text-xs text-slate-400 italic">Waiting for family members to join with the Room Code...</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== HOST CLUE MODAL ==================== -->
+  <div id="modal-clue" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+    <div class="animate-modal bg-gradient-to-b from-blue-950 to-slate-950 border-2 border-amber-400/50 rounded-3xl max-w-4xl w-full p-5 sm:p-8 shadow-2xl flex flex-col gap-5 max-h-[94dvh] overflow-y-auto">
+      <!-- Clue Meta -->
+      <div class="flex items-center justify-between gap-3 flex-wrap border-b border-blue-400/20 pb-4">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span id="clue-modal-category" class="font-display text-lg sm:text-2xl uppercase text-blue-200 tracking-wide">CATEGORY</span>
+          <span id="clue-modal-value" class="font-display text-xl sm:text-3xl font-bold text-amber-300">$200</span>
+          <span id="clue-modal-dd-badge" class="hidden px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-extrabold text-xs uppercase tracking-wider animate-pulse">★ Daily Double</span>
+        </div>
+        <button id="btn-no-answer" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-bold transition">
+          Skip / Close Clue ✕
+        </button>
+      </div>
+
+      <!-- Daily Double Wager Bar -->
+      <div id="clue-dd-wager-bar" class="hidden bg-amber-500/15 border border-amber-400/45 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs sm:text-sm text-amber-200 font-semibold">
+          ★ Daily Double! Enter the player's wager before judging:
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-amber-300 font-bold">$</span>
+          <input id="input-dd-wager" type="number" min="0" step="100" value="500" class="w-28 rounded-xl bg-slate-950 border border-amber-400/50 px-3 py-1.5 text-sm font-bold text-amber-300 focus:outline-none" />
+        </div>
+      </div>
+
+      <!-- Clue Text -->
+      <div class="py-4 sm:py-8 px-2 sm:px-6 text-center">
+        <p id="clue-modal-question" class="text-2xl sm:text-4xl font-bold text-white leading-snug tracking-tight"></p>
+      </div>
+
+      <!-- Host Answer Reveal -->
+      <div class="flex flex-col items-center gap-2">
+        <button id="btn-toggle-answer" class="px-4 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-600 text-xs font-bold uppercase tracking-wider text-blue-200 transition">
+          👁️ Peek at Answer (Host)
+        </button>
+        <div id="clue-answer-box" class="hidden w-full max-w-2xl text-center bg-slate-900/90 border border-emerald-400/40 rounded-2xl px-5 py-3">
+          <span class="text-[11px] uppercase tracking-wider text-emerald-300/80 font-bold block">Correct Answer</span>
+          <p id="clue-modal-answer" class="text-lg sm:text-xl font-bold text-emerald-300 mt-0.5"></p>
+        </div>
+      </div>
+
+      <!-- Buzzer Control Area -->
+      <div class="bg-slate-900/80 border border-blue-400/25 rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- State: Locked -->
+        <div id="buzzer-state-locked" class="flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="text-center sm:text-left">
+            <p class="text-amber-300 font-bold text-sm sm:text-base">🔒 Buzzers are Locked</p>
+            <p class="text-xs text-slate-400">Finish reading the clue aloud, then unlock buzzers for everyone.</p>
+          </div>
+          <button id="btn-unlock-buzzers" class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+            🔓 Unlock Buzzers (Space)
+          </button>
+        </div>
+
+        <!-- State: Open -->
+        <div id="buzzer-state-open" class="hidden flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="w-3.5 h-3.5 rounded-full bg-emerald-400 animate-ping"></span>
+            <div>
+              <p class="text-emerald-300 font-extrabold text-base sm:text-lg uppercase tracking-wide">Buzzers Are LIVE!</p>
+              <p class="text-xs text-slate-300">Waiting for the fastest player to buzz in...</p>
+            </div>
+          </div>
+          <button id="btn-relock-buzzers" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            Lock Buzzers
+          </button>
+        </div>
+
+        <!-- State: Someone Buzzed In -->
+        <div id="buzzer-state-buzzed" class="hidden space-y-4">
+          <div class="bg-amber-400/20 border-2 border-amber-400 rounded-2xl p-4 text-center">
+            <p class="text-xs uppercase tracking-widest text-amber-200 font-bold">Fastest Buzzer!</p>
+            <p id="buzzed-player-name" class="font-display text-3xl sm:text-4xl font-bold text-amber-300 mt-1">Player Name</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="btn-judge-correct" class="py-3.5 px-5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-600 hover:from-emerald-300 hover:to-emerald-500 text-slate-950 font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+              ✓ Correct (+$<span class="judge-value-text">200</span>)
+            </button>
+            <button id="btn-judge-incorrect" class="py-3.5 px-5 rounded-2xl bg-gradient-to-b from-rose-500 to-rose-700 hover:from-rose-400 hover:to-rose-600 text-white font-extrabold text-sm sm:text-base uppercase tracking-wider shadow-lg transition">
+              ✕ Incorrect (-$<span class="judge-value-text">200</span> &amp; Reopen)
+            </button>
+          </div>
+        </div>
+
+        <!-- Locked-Out Players Bar -->
+        <div id="locked-out-bar" class="hidden pt-2 border-t border-slate-800 flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] uppercase tracking-wider text-rose-300/80 font-bold">Locked Out:</span>
+          <div id="locked-out-list" class="flex flex-wrap gap-1.5"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== VIEW 3: PLAYER MOBILE BUZZER ==================== -->
+  <div id="view-player" class="hidden min-h-[100dvh] flex flex-col justify-between p-4 max-w-lg mx-auto gap-4">
+    <!-- Top Player Bar -->
+    <header class="bg-slate-900/85 border border-blue-400/25 rounded-2xl px-4 py-3 flex items-center justify-between gap-2 shadow-lg">
+      <div class="min-w-0">
+        <p id="player-header-name" class="font-bold text-white truncate text-base">Player</p>
+        <p class="text-[11px] text-blue-300/75 font-mono">Room: <span id="player-header-room" class="text-amber-300 font-bold">----</span></p>
+      </div>
+      <div class="flex items-center gap-2">
+        <div class="px-3 py-1.5 rounded-xl bg-blue-950 border border-amber-400/35 text-right">
+          <span class="block text-[10px] uppercase text-blue-300/75 leading-none">Score</span>
+          <span id="player-header-score" class="font-display text-lg font-bold text-amber-300 leading-tight">$0</span>
+        </div>
+        <button id="btn-mute-player" class="sound-toggle-btn p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm transition" title="Toggle Sound">
+          <span class="sound-icon">🔊</span>
+        </button>
+        <button id="btn-player-leave" class="px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/40 text-rose-200 text-xs font-bold transition">Leave</button>
+      </div>
+    </header>
+
+    <!-- Active Clue Card -->
+    <section class="bg-slate-900/80 border border-blue-400/25 rounded-3xl p-4 text-center space-y-1.5 shadow-lg">
+      <p id="player-clue-meta" class="text-xs font-bold uppercase tracking-widest text-amber-300">Waiting for Host</p>
+      <p id="player-clue-text" class="text-sm sm:text-base text-blue-100 font-medium leading-snug">
+        The host will pick a clue on the main screen. Keep your thumb ready!
+      </p>
+    </section>
+
+    <!-- Giant Tactile Buzzer -->
+    <div class="flex-1 flex flex-col items-center justify-center py-4">
+      <button
+        id="btn-player-buzz"
+        disabled
+        class="buzzer-btn buzzer-disabled w-60 h-60 sm:w-68 sm:h-68 rounded-full border-4 border-white/20 flex flex-col items-center justify-center text-center p-6 focus:outline-none"
+      >
+        <span id="buzzer-btn-icon" class="text-4xl sm:text-5xl mb-2">⏳</span>
+        <span id="buzzer-btn-label" class="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wider text-white drop-shadow">WAIT</span>
+        <span id="buzzer-btn-sub" class="text-xs text-white/85 mt-1 font-medium">Waiting for clue</span>
+      </button>
+    </div>
+
+    <!-- Mini Live Standings -->
+    <section class="bg-slate-900/75 border border-blue-400/20 rounded-2xl p-3">
+      <p class="text-[11px] font-bold uppercase tracking-wider text-blue-300/75 mb-2">Live Standings</p>
+      <div id="player-leaderboard" class="flex gap-2 overflow-x-auto pb-1"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW 4: CUSTOM BOARD BUILDER MODAL ==================== -->
+  <div id="modal-builder" class="hidden fixed inset-0 z-[70] bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-5">
+    <div class="animate-modal bg-slate-900 border border-blue-400/35 rounded-3xl max-w-6xl w-full h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Builder Header -->
+      <div class="px-5 py-4 bg-slate-950/80 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-amber-300 uppercase tracking-wide">Custom Board Builder</h2>
+          <p class="text-xs text-slate-400">Customize categories, clues, answers, values, and Daily Doubles.</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-builder-import" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">📥 Import JSON</button>
+          <input id="input-import-json" type="file" accept=".json,application/json" class="hidden" />
+          <button id="btn-builder-export" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">📤 Export JSON</button>
+          <button id="btn-builder-close" class="px-3 py-2 rounded-xl bg-rose-600/25 hover:bg-rose-600/40 text-rose-200 text-xs font-bold transition">Close ✕</button>
+        </div>
+      </div>
+
+      <!-- Saved Boards & Name Toolbar -->
+      <div class="px-5 py-3 bg-slate-900/95 border-b border-slate-800 flex flex-wrap items-end gap-3">
+        <div class="flex-1 min-w-[200px]">
+          <label for="builder-board-name" class="block text-[11px] font-bold uppercase tracking-wider text-amber-200/90 mb-1">Board Name</label>
+          <input id="builder-board-name" type="text" maxlength="50" placeholder="e.g. Thanksgiving Family Trivia" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3.5 py-2 text-sm text-white font-semibold" />
+        </div>
+
+        <div class="min-w-[200px]">
+          <label for="builder-saved-select" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200/80 mb-1">Load Saved Board</label>
+          <select id="builder-saved-select" class="w-full rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-2 text-sm text-white">
+            <option value="">-- Unsaved / New --</option>
+          </select>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-builder-new" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-blue-200 transition">+ Blank Board</button>
+          <button id="btn-builder-defaults" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-amber-200 transition">↺ Defaults</button>
+          <button id="btn-builder-delete-saved" class="hidden px-3 py-2 rounded-xl bg-rose-900/50 hover:bg-rose-800/70 text-xs font-bold text-rose-200 transition">🗑 Delete</button>
+        </div>
+      </div>
+
+      <!-- Scrollable Categories & Clues Editor -->
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5">
+        <div id="builder-categories-container" class="space-y-5"></div>
+
+        <div class="flex justify-center pt-2 pb-4">
+          <button id="btn-builder-add-category" class="px-5 py-3 rounded-2xl bg-indigo-600/30 hover:bg-indigo-600/50 border border-indigo-400/50 text-indigo-200 font-bold text-sm transition">
+            + Add Category (Max 6)
+          </button>
+        </div>
+      </div>
+
+      <!-- Builder Footer -->
+      <div class="px-5 py-4 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-3">
+        <p id="builder-status-note" class="text-xs text-slate-400">Edits are saved to your account when connected, or exportable as JSON.</p>
+        <div class="flex items-center gap-2.5">
+          <button id="btn-builder-save" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
+            💾 Save Board
+          </button>
+          <button id="btn-builder-apply-live" class="hidden px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition shadow-lg">
+            ✓ Apply to Live Game
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc,
+      onSnapshot, collection, runTransaction
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. STANDALONE LAPTOP / GITHUB PAGES FIREBASE CONFIG
+    // =========================================================================
+    // Paste your Firebase Web App config values here so your family's phones
+    // connect automatically when hosted on GitHub Pages, Netlify, or locally.
+    const MANUAL_FIREBASE_CONFIG = {
 apiKey: "AIzaSyBXJ9hDcHjxnjN4NN5ucWoz1r2FrO_6ITQ",
 authDomain: "family-jeopardy-292cf.firebaseapp.com",
 projectId: "family-jeopardy-292cf",
@@ -86,130 +560,1358 @@ storageBucket: "family-jeopardy-292cf.firebasestorage.app",
 messagingSenderId: "30755623332",
 appId: "1:30755623332:web:42d98155a5b269f263b131",
 measurementId: "G-DN4RML3WTX"
-};
+    };
 
-const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-app";
-let db = null;
-let auth = null;
-let currentUser = null;
-// ... existing code ...
-// =========================================================================
-// 4. INITIALIZE FIREBASE & AUTHENTICATE BEFORE ANY QUERIES (RULE 3)
-// =========================================================================
-function resolveFirebaseConfig(overrideConfig = null) {
-if (overrideConfig && overrideConfig.apiKey && overrideConfig.projectId) {
-return overrideConfig;
-}
-if (typeof __firebase_config !== "undefined" && __firebase_config) {
-return JSON.parse(__firebase_config);
-}
-if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
-return MANUAL_FIREBASE_CONFIG;
-}
-return null;
-}
+    const appId = typeof __app_id !== "undefined" ? __app_id : "family-jeopardy-app";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
 
-async function initFirebase(overrideConfig = null) {
-const statusEl = document.getElementById("auth-status-text");
-const userIdEl = document.getElementById("user-id-display");
-const setupBtn = document.getElementById("btn-open-setup");
-const hostBtn = document.getElementById("btn-host-game");
-const joinBtn = document.getElementById("btn-join-game");
+    // =========================================================================
+    // 2. DEFAULT FAMILY-FRIENDLY TRIVIA BOARD
+    // =========================================================================
+    function getDefaultBoard() {
+      return {
+        id: "__default__",
+        name: "Family Trivia Night",
+        categories: [
+          {
+            title: "Movies & TV",
+            clues: [
+              { id: "c0-0", value: 100, question: "This Disney snowman famously loves warm hugs.", answer: "Who is Olaf?", dailyDouble: false },
+              { id: "c0-1", value: 200, question: "In Toy Story, this cowboy doll is Andy's favorite toy at the start of the movie.", answer: "Who is Woody?", dailyDouble: false },
+              { id: "c0-2", value: 300, question: "This fictional African nation is the home of Black Panther.", answer: "What is Wakanda?", dailyDouble: false },
+              { id: "c0-3", value: 400, question: "The name of the coffee shop where the cast of 'Friends' hangs out.", answer: "What is Central Perk?", dailyDouble: false },
+              { id: "c0-4", value: 500, question: "Released in 1995, this Pixar hit was the first feature-length film animated entirely by computer.", answer: "What is Toy Story?", dailyDouble: true }
+            ]
+          },
+          {
+            title: "World Geography",
+            clues: [
+              { id: "c1-0", value: 100, question: "This country is famous for the Eiffel Tower and croissants.", answer: "What is France?", dailyDouble: false },
+              { id: "c1-1", value: 200, question: "The largest ocean on Earth.", answer: "What is the Pacific Ocean?", dailyDouble: false },
+              { id: "c1-2", value: 300, question: "This U.S. state is nicknamed 'The Sunshine State.'", answer: "What is Florida?", dailyDouble: false },
+              { id: "c1-3", value: 400, question: "This South American river carries more water than any other river in the world.", answer: "What is the Amazon River?", dailyDouble: false },
+              { id: "c1-4", value: 500, question: "This European city is the only major metropolis located on two continents.", answer: "What is Istanbul?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Science & Space",
+            clues: [
+              { id: "c2-0", value: 100, question: "Known as the Red Planet, it is the fourth planet from the Sun.", answer: "What is Mars?", dailyDouble: false },
+              { id: "c2-1", value: 200, question: "Plants use this process to turn sunlight into food.", answer: "What is photosynthesis?", dailyDouble: false },
+              { id: "c2-2", value: 300, question: "The chemical symbol 'Au' stands for this precious metal.", answer: "What is gold?", dailyDouble: false },
+              { id: "c2-3", value: 400, question: "This is the hardest naturally occurring mineral on Earth.", answer: "What is diamond?", dailyDouble: false },
+              { id: "c2-4", value: 500, question: "How many hearts does an octopus have?", answer: "What is three?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Food & Kitchen",
+            clues: [
+              { id: "c3-0", value: 100, question: "Guacamole is primarily made by mashing this green fruit.", answer: "What is an avocado?", dailyDouble: false },
+              { id: "c3-1", value: 200, question: "This Italian dish's name literally means 'little worms' in Italian—just kidding, it means 'little strings.'", answer: "What is spaghetti?", dailyDouble: false },
+              { id: "c3-2", value: 300, question: "What nut is used to make traditional marzipan?", answer: "What is an almond?", dailyDouble: false },
+              { id: "c3-3", value: 400, question: "This spice is the most expensive in the world by weight.", answer: "What is saffron?", dailyDouble: false },
+              { id: "c3-4", value: 500, question: "In baking, this leavening agent is a mix of baking soda and an acid like cream of tartar.", answer: "What is baking powder?", dailyDouble: false }
+            ]
+          },
+          {
+            title: "Sports & Games",
+            clues: [
+              { id: "c4-0", value: 100, question: "In bowling, knocking down all 10 pins on your first roll is called this.", answer: "What is a strike?", dailyDouble: false },
+              { id: "c4-1", value: 200, question: "How many players from one basketball team are on the court at the same time?", answer: "What is five?", dailyDouble: false },
+              { id: "c4-2", value: 300, question: "In Monopoly, passing this corner space earns you $200.", answer: "What is GO?", dailyDouble: false },
+              { id: "c4-3", value: 400, question: "In tennis, a score of zero is called this.", answer: "What is love?", dailyDouble: false },
+              { id: "c4-4", value: 500, question: "Which chess piece can only ever move diagonally?", answer: "What is a bishop?", dailyDouble: false }
+            ]
+          }
+        ]
+      };
+    }
 
-try {
-const firebaseConfig = resolveFirebaseConfig(overrideConfig);
-if (!firebaseConfig) {
-statusEl.textContent = "Running locally without a Firebase config — click below to connect multiplayer (you can still
-build & export custom boards!).";
-statusEl.className = "text-amber-300/90 font-medium";
-setupBtn.classList.remove("hidden");
-document.getElementById("host-btn-label").textContent = "Setup Required";
-document.getElementById("join-btn-label").textContent = "Setup Required";
-return;
-}
+    // =========================================================================
+    // 3. RUNTIME STATE & SOUND ENGINE (Web Audio API)
+    // =========================================================================
+    let isMuted = false;
+    let audioCtx = null;
 
-const app = initializeApp(firebaseConfig);
-auth = getAuth(app);
-db = getFirestore(app);
+    let currentRole = null; // "host" | "player" | null
+    let currentRoomCode = null;
+    let roomUnsubscribe = null;
+    let boardsUnsubscribe = null;
+    let roomData = null;
 
-// Rule 3: Authenticate with custom token first, fallback to anonymous
-if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-const cred = await signInWithCustomToken(auth, __initial_auth_token);
-currentUser = cred.user;
-} else {
-const cred = await signInAnonymously(auth);
-currentUser = cred.user;
-}
+    let savedBoards = []; // Array of { id, name, categories }
+    let localWorkingBoard = getDefaultBoard();
+    let builderDraft = null;
+    let builderOpenedFromHost = false;
+    let lastPlayedBuzzerUid = null;
 
-statusEl.textContent = "Connected — Ready to play!";
-statusEl.className = "text-emerald-300/80";
-setupBtn.classList.add("hidden");
-userIdEl.textContent = `Session ID: ${currentUser.uid}`;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
 
-hostBtn.disabled = false;
-joinBtn.disabled = false;
-document.getElementById("host-btn-label").textContent = "Host a Game";
-document.getElementById("join-btn-label").textContent = "Join Game";
+    function playSound(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
 
-// Load user's saved custom boards from Firestore (Rule 3: Auth completed first)
-subscribeToSavedBoards();
-} catch (err) {
-console.error("Firebase init error:", err);
-statusEl.textContent = "Connection failed. Check your Firebase config and Anonymous Auth settings.";
-statusEl.className = "text-rose-400";
-setupBtn.classList.remove("hidden");
-showToast("Multiplayer connection error: " + err.message, "error");
-}
-}
-// ... existing code ...
-// Standalone Firebase Setup Modal Controls
-function parseLooseFirebaseConfig(raw) {
-const trimmed = raw.trim();
-const start = trimmed.indexOf("{");
-const end = trimmed.lastIndexOf("}");
-if (start === -1 || end === -1) {
-throw new Error("Please paste the { ... } firebaseConfig object.");
-}
-let objText = trimmed.slice(start, end + 1);
-// Convert JS object literal keys/quotes from Firebase Console into valid JSON
-objText = objText
-.replace(/\/\/.*$/gm, "")
-.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
-.replace(/'/g, '"')
-.replace(/,\s*}/g, "}");
-const parsed = JSON.parse(objText);
-if (!parsed.apiKey || !parsed.projectId) {
-throw new Error("Config must include at least apiKey and projectId.");
-}
-return parsed;
-}
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
 
-document.getElementById("btn-open-setup").addEventListener("click", () => {
-document.getElementById("setup-config-error").classList.add("hidden");
-document.getElementById("modal-firebase-setup").classList.remove("hidden");
-});
-document.getElementById("btn-close-setup").addEventListener("click", () => {
-document.getElementById("modal-firebase-setup").classList.add("hidden");
-});
-document.getElementById("btn-cancel-setup").addEventListener("click", () => {
-document.getElementById("modal-firebase-setup").classList.add("hidden");
-});
-document.getElementById("btn-apply-firebase-config").addEventListener("click", async () => {
-const errEl = document.getElementById("setup-config-error");
-errEl.classList.add("hidden");
-try {
-const cfg = parseLooseFirebaseConfig(document.getElementById("input-firebase-config").value);
-document.getElementById("modal-firebase-setup").classList.add("hidden");
-await initFirebase(cfg);
-} catch (err) {
-errEl.textContent = err.message;
-errEl.classList.remove("hidden");
-}
-});
+      if (type === "buzz") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(520, now);
+        osc.frequency.exponentialRampToValueAtTime(880, now + 0.14);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.start(now);
+        osc.stop(now + 0.28);
+      } else if (type === "unlock") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(660, now);
+        osc.frequency.setValueAtTime(990, now + 0.08);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === "correct") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.09);
+        osc.frequency.setValueAtTime(783.99, now + 0.18);
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.42);
+      } else if (type === "wrong") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(190, now);
+        osc.frequency.linearRampToValueAtTime(135, now + 0.35);
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        osc.start(now);
+        osc.stop(now + 0.38);
+      } else if (type === "dailyDouble") {
+        osc.type = "square";
+        [440, 554, 659, 880].forEach((freq, i) => {
+          osc.frequency.setValueAtTime(freq, now + i * 0.07);
+        });
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+        osc.start(now);
+        osc.stop(now + 0.42);
+      } else if (type === "select") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+    }
 
-// Start Application
-initFirebase();
-</script>
+    function updateSoundButtons() {
+      document.querySelectorAll(".sound-icon").forEach(el => el.textContent = isMuted ? "🔇" : "🔊");
+      document.querySelectorAll(".sound-label").forEach(el => el.textContent = isMuted ? "Muted" : "Sound On");
+    }
+
+    document.querySelectorAll(".sound-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        isMuted = !isMuted;
+        updateSoundButtons();
+      });
+    });
+
+    // =========================================================================
+    // 4. UI HELPERS (TOASTS, CONFIRM MODAL, VIEW SWITCHER)
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-slate-900/95 border-blue-400/40 text-blue-100",
+        success: "bg-emerald-950/95 border-emerald-400/50 text-emerald-200",
+        error: "bg-rose-950/95 border-rose-400/50 text-rose-200"
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs sm:text-sm font-semibold animate-modal ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise(resolve => {
+        const modal = document.getElementById("modal-confirm");
+        document.getElementById("confirm-title").textContent = title;
+        document.getElementById("confirm-message").textContent = message;
+        modal.classList.remove("hidden");
+
+        const okBtn = document.getElementById("confirm-ok-btn");
+        const cancelBtn = document.getElementById("confirm-cancel-btn");
+
+        const cleanup = (result) => {
+          modal.classList.add("hidden");
+          okBtn.removeEventListener("click", onOk);
+          cancelBtn.removeEventListener("click", onCancel);
+          resolve(result);
+        };
+        const onOk = () => cleanup(true);
+        const onCancel = () => cleanup(false);
+
+        okBtn.addEventListener("click", onOk);
+        cancelBtn.addEventListener("click", onCancel);
+      });
+    }
+
+    function switchView(viewName) {
+      document.getElementById("view-lobby").classList.toggle("hidden", viewName !== "lobby");
+      document.getElementById("view-host").classList.toggle("hidden", viewName !== "host");
+      document.getElementById("view-player").classList.toggle("hidden", viewName !== "player");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generateRoomCode() {
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+      let code = "";
+      for (let i = 0; i < 4; i++) {
+        code += chars[Math.floor(Math.random() * chars.length)];
+      }
+      return code;
+    }
+
+    // =========================================================================
+    // 5. FIREBASE INITIALIZATION & AUTHENTICATION (RULE 3)
+    // =========================================================================
+    function resolveFirebaseConfig(overrideConfig = null) {
+      if (overrideConfig && overrideConfig.apiKey && overrideConfig.projectId) {
+        return overrideConfig;
+      }
+      if (typeof __firebase_config !== "undefined" && __firebase_config) {
+        return JSON.parse(__firebase_config);
+      }
+      if (MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId) {
+        return MANUAL_FIREBASE_CONFIG;
+      }
+      return null;
+    }
+
+    async function initFirebase(overrideConfig = null) {
+      const statusEl = document.getElementById("auth-status-text");
+      const userIdEl = document.getElementById("user-id-display");
+      const setupBtn = document.getElementById("btn-open-setup");
+      const hostBtn = document.getElementById("btn-host-game");
+      const joinBtn = document.getElementById("btn-join-game");
+
+      try {
+        const firebaseConfig = resolveFirebaseConfig(overrideConfig);
+        if (!firebaseConfig) {
+          statusEl.textContent = "Running locally without a Firebase config — click below to connect multiplayer (you can still build & export custom boards!).";
+          statusEl.className = "text-amber-300/90 font-medium";
+          setupBtn.classList.remove("hidden");
+          document.getElementById("host-btn-label").textContent = "Setup Required";
+          document.getElementById("join-btn-label").textContent = "Setup Required";
+          return;
+        }
+
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+
+        statusEl.textContent = "Connected — Ready to play!";
+        statusEl.className = "text-emerald-300/80";
+        setupBtn.classList.add("hidden");
+        userIdEl.textContent = `Session ID: ${currentUser.uid}`;
+
+        hostBtn.disabled = false;
+        joinBtn.disabled = false;
+        document.getElementById("host-btn-label").textContent = "Host a Game";
+        document.getElementById("join-btn-label").textContent = "Join Game";
+
+        subscribeToSavedBoards();
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        statusEl.textContent = "Connection failed. Check your Firebase config and Anonymous Auth settings.";
+        statusEl.className = "text-rose-400";
+        setupBtn.classList.remove("hidden");
+        showToast("Multiplayer connection error: " + err.message, "error");
+      }
+    }
+
+    function roomDocRef(code) {
+      return doc(db, "artifacts", appId, "public", "data", "jeopardy_rooms", code);
+    }
+
+    function userBoardsColRef() {
+      return collection(db, "artifacts", appId, "users", currentUser.uid, "custom_boards");
+    }
+
+    // =========================================================================
+    // 6. SAVED CUSTOM BOARDS SYNC (RULE 1 & RULE 2)
+    // =========================================================================
+    function subscribeToSavedBoards() {
+      if (!currentUser || !db) return;
+      if (boardsUnsubscribe) boardsUnsubscribe();
+
+      boardsUnsubscribe = onSnapshot(
+        userBoardsColRef(),
+        (snap) => {
+          const list = [];
+          snap.forEach((docSnap) => {
+            const data = docSnap.data();
+            if (data && data.name && data.categoriesJson) {
+              try {
+                list.push({
+                  id: docSnap.id,
+                  name: data.name,
+                  updatedAt: data.updatedAt || 0,
+                  categories: JSON.parse(data.categoriesJson)
+                });
+              } catch (e) {
+                console.warn("Skipping malformed board:", docSnap.id);
+              }
+            }
+          });
+          list.sort((a, b) => b.updatedAt - a.updatedAt);
+          savedBoards = list;
+          refreshBoardSelectors();
+        },
+        (err) => {
+          console.error("Saved boards listener error:", err);
+        }
+      );
+    }
+
+    function refreshBoardSelectors() {
+      const hostSelect = document.getElementById("select-host-board");
+      const prevHostVal = hostSelect.value;
+      hostSelect.innerHTML = `<option value="__default__">Default: Family Trivia Night</option>`;
+      savedBoards.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = `Custom: ${b.name}`;
+        hostSelect.appendChild(opt);
+      });
+      if ([...hostSelect.options].some(o => o.value === prevHostVal)) {
+        hostSelect.value = prevHostVal;
+      }
+
+      const builderSelect = document.getElementById("builder-saved-select");
+      const prevBuilderVal = builderSelect.value;
+      builderSelect.innerHTML = `<option value="">-- Current / Unsaved --</option>`;
+      savedBoards.forEach((b) => {
+        const opt = document.createElement("option");
+        opt.value = b.id;
+        opt.textContent = b.name;
+        builderSelect.appendChild(opt);
+      });
+      if ([...builderSelect.options].some(o => o.value === prevBuilderVal)) {
+        builderSelect.value = prevBuilderVal;
+      }
+    }
+
+    // =========================================================================
+    // 7. HOST FLOW: CREATE ROOM, RENDER BOARD & SCOREBOARD
+    // =========================================================================
+    document.getElementById("btn-host-game").addEventListener("click", async () => {
+      if (!currentUser || !db) {
+        document.getElementById("modal-firebase-setup").classList.remove("hidden");
+        return;
+      }
+
+      const selectedId = document.getElementById("select-host-board").value;
+      let boardToUse = getDefaultBoard();
+      if (selectedId !== "__default__") {
+        const found = savedBoards.find(b => b.id === selectedId);
+        if (found) boardToUse = JSON.parse(JSON.stringify(found));
+      }
+
+      const code = generateRoomCode();
+      try {
+        const initialRoom = {
+          roomCode: code,
+          hostUid: currentUser.uid,
+          boardName: boardToUse.name,
+          categoriesJson: JSON.stringify(boardToUse.categories),
+          usedClueIds: [],
+          players: {},
+          activeClue: null,
+          buzzerState: "idle", // "idle" | "locked" | "open" | "buzzed"
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        };
+
+        await setDoc(roomDocRef(code), initialRoom);
+        currentRole = "host";
+        currentRoomCode = code;
+        lastPlayedBuzzerUid = null;
+        subscribeToRoom(code);
+        switchView("host");
+        showToast(`Room ${code} created! Share the code with your family.`, "success");
+      } catch (err) {
+        console.error("Error creating room:", err);
+        showToast("Could not create room: " + err.message, "error");
+      }
+    });
+
+    function subscribeToRoom(code) {
+      if (roomUnsubscribe) roomUnsubscribe();
+      roomUnsubscribe = onSnapshot(
+        roomDocRef(code),
+        (docSnap) => {
+          if (!docSnap.exists()) {
+            showToast("This game room has ended.", "info");
+            leaveCurrentRoom();
+            return;
+          }
+          roomData = docSnap.data();
+          if (currentRole === "host") {
+            renderHostView();
+          } else if (currentRole === "player") {
+            renderPlayerView();
+          }
+        },
+        (err) => {
+          console.error("Room snapshot error:", err);
+          showToast("Connection lost: " + err.message, "error");
+        }
+      );
+    }
+
+    function getRoomCategories() {
+      if (!roomData || !roomData.categoriesJson) return [];
+      try {
+        return JSON.parse(roomData.categoriesJson);
+      } catch {
+        return [];
+      }
+    }
+
+    function renderHostView() {
+      if (!roomData) return;
+
+      document.getElementById("host-board-title").textContent = roomData.boardName || "Family Jeopardy!";
+      document.getElementById("host-room-code").textContent = roomData.roomCode;
+
+      // Play buzz sound when a new player buzzes in
+      if (roomData.buzzerState === "buzzed" && roomData.buzzedPlayerUid && roomData.buzzedPlayerUid !== lastPlayedBuzzerUid) {
+        lastPlayedBuzzerUid = roomData.buzzedPlayerUid;
+        playSound("buzz");
+      } else if (roomData.buzzerState !== "buzzed") {
+        lastPlayedBuzzerUid = null;
+      }
+
+      // Render Board Grid
+      const categories = getRoomCategories();
+      const usedSet = new Set(roomData.usedClueIds || []);
+      const grid = document.getElementById("host-board-grid");
+      const colCount = Math.max(1, categories.length);
+      const maxRows = Math.max(1, ...categories.map(c => (c.clues || []).length));
+
+      grid.style.gridTemplateColumns = `repeat(${colCount}, minmax(0, 1fr))`;
+      grid.innerHTML = "";
+
+      // Category Headers
+      categories.forEach((cat) => {
+        const header = document.createElement("div");
+        header.className = "jeopardy-header-cell rounded-xl sm:rounded-2xl p-2 sm:p-3.5 text-center flex items-center justify-center min-h-[56px] sm:min-h-[76px]";
+        header.innerHTML = `<span class="font-display text-xs sm:text-lg lg:text-xl font-bold uppercase text-white leading-tight break-words">${escapeHtml(cat.title)}</span>`;
+        grid.appendChild(header);
+      });
+
+      // Clue Rows
+      for (let r = 0; r < maxRows; r++) {
+        for (let c = 0; c < categories.length; c++) {
+          const cat = categories[c];
+          const clue = (cat.clues || [])[r];
+
+          if (!clue) {
+            const empty = document.createElement("div");
+            empty.className = "jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[82px]";
+            grid.appendChild(empty);
+            continue;
+          }
+
+          const isUsed = usedSet.has(clue.id);
+          const btn = document.createElement("button");
+          btn.disabled = isUsed;
+          btn.className = isUsed
+            ? "jeopardy-tile-used rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[82px] flex items-center justify-center cursor-default"
+            : "jeopardy-tile rounded-xl sm:rounded-2xl min-h-[58px] sm:min-h-[82px] flex items-center justify-center cursor-pointer";
+
+          btn.innerHTML = isUsed
+            ? `<span class="text-slate-600 text-xs font-bold">—</span>`
+            : `<span class="font-display text-xl sm:text-3xl lg:text-4xl font-bold text-amber-300 gold-text-shadow">$${clue.value}</span>`;
+
+          if (!isUsed) {
+            btn.addEventListener("click", () => openHostClue(cat.title, clue));
+          }
+          grid.appendChild(btn);
+        }
+      }
+
+      // Render Scoreboard
+      const playersObj = roomData.players || {};
+      const playersList = Object.entries(playersObj)
+        .map(([uid, p]) => ({ uid, ...p }))
+        .sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      document.getElementById("host-player-count").textContent = `${playersList.length} ${playersList.length === 1 ? "Player" : "Players"}`;
+      const boardEl = document.getElementById("host-scoreboard");
+
+      if (playersList.length === 0) {
+        boardEl.innerHTML = `<p class="text-xs text-slate-400 italic">Waiting for family members to join with Room Code <strong class="text-amber-300 font-mono">${roomData.roomCode}</strong>...</p>`;
+      } else {
+        boardEl.innerHTML = "";
+        playersList.forEach((p, idx) => {
+          const isBuzzed = roomData.buzzerState === "buzzed" && roomData.buzzedPlayerUid === p.uid;
+          const card = document.createElement("div");
+          card.className = `flex items-center gap-2.5 px-3.5 py-2 rounded-xl border transition ${
+            isBuzzed
+              ? "bg-amber-400/20 border-amber-400 shadow-lg scale-[1.02]"
+              : "bg-slate-950/80 border-slate-700/80"
+          }`;
+          const scoreColor = (p.score || 0) < 0 ? "text-rose-400" : "text-amber-300";
+          card.innerHTML = `
+            <span class="text-xs font-bold text-slate-400">#${idx + 1}</span>
+            <span class="font-bold text-sm text-white">${escapeHtml(p.name)}</span>
+            <span class="font-display text-lg font-bold ${scoreColor}">${(p.score || 0) < 0 ? "-" : ""}$${Math.abs(p.score || 0)}</span>
+            <div class="flex items-center gap-1 ml-1">
+              <button data-delta="-100" class="adj-score w-6 h-6 rounded-lg bg-slate-800 hover:bg-rose-600/60 text-xs font-bold text-slate-300 transition" title="-$100">−</button>
+              <button data-delta="100" class="adj-score w-6 h-6 rounded-lg bg-slate-800 hover:bg-emerald-600/60 text-xs font-bold text-slate-300 transition" title="+$100">+</button>
+            </div>
+          `;
+          card.querySelectorAll(".adj-score").forEach((b) => {
+            b.addEventListener("click", () => adjustPlayerScore(p.uid, Number(b.dataset.delta)));
+          });
+          boardEl.appendChild(card);
+        });
+      }
+
+      // Render Active Clue Modal
+      renderHostClueModal();
+    }
+
+    async function adjustPlayerScore(uid, delta) {
+      if (!currentUser || !db || !currentRoomCode || !roomData) return;
+      const currentScore = roomData.players?.[uid]?.score || 0;
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          [`players.${uid}.score`]: currentScore + delta,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Could not update score: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // 8. HOST CLUE MODAL & BUZZER JUDGING
+    // =========================================================================
+    async function openHostClue(categoryTitle, clue) {
+      if (!currentUser || !db || !currentRoomCode) return;
+      playSound(clue.dailyDouble ? "dailyDouble" : "select");
+      document.getElementById("clue-answer-box").classList.add("hidden");
+      document.getElementById("input-dd-wager").value = Math.max(500, clue.value || 200);
+
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          activeClue: {
+            id: clue.id,
+            category: categoryTitle,
+            value: Number(clue.value) || 100,
+            question: clue.question,
+            answer: clue.answer,
+            dailyDouble: Boolean(clue.dailyDouble)
+          },
+          buzzerState: "locked",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Could not open clue: " + err.message, "error");
+      }
+    }
+
+    function getActiveCluePointValue() {
+      if (!roomData || !roomData.activeClue) return 0;
+      if (roomData.activeClue.dailyDouble) {
+        const wager = parseInt(document.getElementById("input-dd-wager").value, 10);
+        return isNaN(wager) || wager < 0 ? roomData.activeClue.value : wager;
+      }
+      return roomData.activeClue.value;
+    }
+
+    function renderHostClueModal() {
+      const modal = document.getElementById("modal-clue");
+      if (!roomData || !roomData.activeClue) {
+        modal.classList.add("hidden");
+        return;
+      }
+
+      modal.classList.remove("hidden");
+      const clue = roomData.activeClue;
+      document.getElementById("clue-modal-category").textContent = clue.category;
+      document.getElementById("clue-modal-value").textContent = `$${clue.value}`;
+      document.getElementById("clue-modal-question").textContent = clue.question;
+      document.getElementById("clue-modal-answer").textContent = clue.answer;
+
+      document.getElementById("clue-modal-dd-badge").classList.toggle("hidden", !clue.dailyDouble);
+      document.getElementById("clue-dd-wager-bar").classList.toggle("hidden", !clue.dailyDouble);
+
+      const pts = getActiveCluePointValue();
+      document.querySelectorAll(".judge-value-text").forEach(el => el.textContent = pts);
+
+      const state = roomData.buzzerState;
+      document.getElementById("buzzer-state-locked").classList.toggle("hidden", state !== "locked");
+      document.getElementById("buzzer-state-open").classList.toggle("hidden", state !== "open");
+      document.getElementById("buzzer-state-buzzed").classList.toggle("hidden", state !== "buzzed");
+
+      if (state === "buzzed") {
+        document.getElementById("buzzed-player-name").textContent = roomData.buzzedPlayerName || "Player";
+      }
+
+      // Locked out players
+      const lockedOut = roomData.lockedOutUids || [];
+      const bar = document.getElementById("locked-out-bar");
+      const listEl = document.getElementById("locked-out-list");
+      if (lockedOut.length === 0) {
+        bar.classList.add("hidden");
+      } else {
+        bar.classList.remove("hidden");
+        listEl.innerHTML = "";
+        lockedOut.forEach((uid) => {
+          const name = roomData.players?.[uid]?.name || "Player";
+          const chip = document.createElement("span");
+          chip.className = "px-2.5 py-1 rounded-full bg-rose-500/20 border border-rose-500/40 text-rose-200 text-xs font-semibold";
+          chip.textContent = name;
+          listEl.appendChild(chip);
+        });
+      }
+    }
+
+    document.getElementById("input-dd-wager").addEventListener("input", () => {
+      const pts = getActiveCluePointValue();
+      document.querySelectorAll(".judge-value-text").forEach(el => el.textContent = pts);
+    });
+
+    document.getElementById("btn-toggle-answer").addEventListener("click", () => {
+      document.getElementById("clue-answer-box").classList.toggle("hidden");
+    });
+
+    async function unlockBuzzers() {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      playSound("unlock");
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          buzzerState: "open",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Error unlocking buzzers: " + err.message, "error");
+      }
+    }
+
+    document.getElementById("btn-unlock-buzzers").addEventListener("click", unlockBuzzers);
+
+    document.getElementById("btn-relock-buzzers").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        buzzerState: "locked",
+        updatedAt: Date.now()
+      });
+    });
+
+    document.getElementById("btn-judge-correct").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const uid = roomData.buzzedPlayerUid;
+      if (!uid) return;
+
+      playSound("correct");
+      const pts = getActiveCluePointValue();
+      const prevScore = roomData.players?.[uid]?.score || 0;
+      const usedClueIds = Array.from(new Set([...(roomData.usedClueIds || []), roomData.activeClue.id]));
+
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          [`players.${uid}.score`]: prevScore + pts,
+          usedClueIds,
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+        showToast(`${roomData.buzzedPlayerName} earned +$${pts}!`, "success");
+      } catch (err) {
+        showToast("Error judging answer: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-judge-incorrect").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const uid = roomData.buzzedPlayerUid;
+      if (!uid) return;
+
+      playSound("wrong");
+      const pts = getActiveCluePointValue();
+      const prevScore = roomData.players?.[uid]?.score || 0;
+      const lockedOutUids = Array.from(new Set([...(roomData.lockedOutUids || []), uid]));
+
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          [`players.${uid}.score`]: prevScore - pts,
+          buzzerState: "open",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids,
+          updatedAt: Date.now()
+        });
+        showToast(`${roomData.buzzedPlayerName} lost -$${pts}. Buzzers reopened!`, "info");
+      } catch (err) {
+        showToast("Error judging answer: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-no-answer").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !roomData?.activeClue) return;
+      const usedClueIds = Array.from(new Set([...(roomData.usedClueIds || []), roomData.activeClue.id]));
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          usedClueIds,
+          activeClue: null,
+          buzzerState: "idle",
+          buzzedPlayerUid: null,
+          buzzedPlayerName: null,
+          lockedOutUids: [],
+          updatedAt: Date.now()
+        });
+      } catch (err) {
+        showToast("Error closing clue: " + err.message, "error");
+      }
+    });
+
+    // Spacebar shortcut to unlock buzzers on Host screen
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" && currentRole === "host" && roomData?.activeClue && roomData?.buzzerState === "locked") {
+        const tag = document.activeElement?.tagName;
+        if (tag !== "INPUT" && tag !== "TEXTAREA") {
+          e.preventDefault();
+          unlockBuzzers();
+        }
+      }
+    });
+
+    // Copy Room Code (iframe-safe execCommand fallback)
+    document.getElementById("btn-copy-code").addEventListener("click", () => {
+      if (!currentRoomCode) return;
+      const temp = document.createElement("input");
+      temp.value = currentRoomCode;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand("copy");
+        showToast(`Copied Room Code: ${currentRoomCode}`, "success");
+      } catch {
+        showToast(`Room Code: ${currentRoomCode}`, "info");
+      }
+      temp.remove();
+    });
+
+    document.getElementById("btn-host-reset-board").addEventListener("click", async () => {
+      if (!currentRoomCode) return;
+      const ok = await showConfirm("Reset All Clues?", "This will restore all clues on the board to unplayed (player scores will be kept).");
+      if (!ok) return;
+      await updateDoc(roomDocRef(currentRoomCode), {
+        usedClueIds: [],
+        activeClue: null,
+        buzzerState: "idle",
+        buzzedPlayerUid: null,
+        buzzedPlayerName: null,
+        lockedOutUids: [],
+        updatedAt: Date.now()
+      });
+      showToast("Board clues reset!", "success");
+    });
+
+    // =========================================================================
+    // 9. PLAYER FLOW: JOIN ROOM & ATOMIC BUZZER TRANSACTION
+    // =========================================================================
+    document.getElementById("btn-join-game").addEventListener("click", async () => {
+      if (!currentUser || !db) {
+        document.getElementById("modal-firebase-setup").classList.remove("hidden");
+        return;
+      }
+
+      const name = document.getElementById("input-player-name").value.trim();
+      const code = document.getElementById("input-room-code").value.trim().toUpperCase();
+
+      if (!name) {
+        showToast("Please enter your name first.", "error");
+        return;
+      }
+      if (code.length !== 4) {
+        showToast("Please enter the 4-letter Room Code.", "error");
+        return;
+      }
+
+      try {
+        const ref = roomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast(`Room "${code}" not found. Double-check the code on the host screen.`, "error");
+          return;
+        }
+
+        const existingPlayer = snap.data().players?.[currentUser.uid];
+        await updateDoc(ref, {
+          [`players.${currentUser.uid}`]: {
+            name,
+            score: existingPlayer ? existingPlayer.score : 0,
+            joinedAt: Date.now()
+          },
+          updatedAt: Date.now()
+        });
+
+        currentRole = "player";
+        currentRoomCode = code;
+        subscribeToRoom(code);
+        switchView("player");
+        showToast(`Joined Room ${code}!`, "success");
+      } catch (err) {
+        console.error("Join room error:", err);
+        showToast("Could not join room: " + err.message, "error");
+      }
+    });
+
+    function renderPlayerView() {
+      if (!roomData || !currentUser) return;
+
+      const me = roomData.players?.[currentUser.uid] || { name: "Player", score: 0 };
+      document.getElementById("player-header-name").textContent = me.name;
+      document.getElementById("player-header-room").textContent = roomData.roomCode;
+      document.getElementById("player-header-score").textContent = `${me.score < 0 ? "-" : ""}$${Math.abs(me.score || 0)}`;
+
+      // Clue Display
+      const metaEl = document.getElementById("player-clue-meta");
+      const textEl = document.getElementById("player-clue-text");
+      if (roomData.activeClue) {
+        metaEl.textContent = `${roomData.activeClue.category} • $${roomData.activeClue.value}${roomData.activeClue.dailyDouble ? " ★ DAILY DOUBLE" : ""}`;
+        textEl.textContent = roomData.activeClue.question;
+      } else {
+        metaEl.textContent = "Waiting for Host";
+        textEl.textContent = "The host is choosing the next clue on the main board.";
+      }
+
+      // Buzzer Button State
+      const btn = document.getElementById("btn-player-buzz");
+      const icon = document.getElementById("buzzer-btn-icon");
+      const label = document.getElementById("buzzer-btn-label");
+      const sub = document.getElementById("buzzer-btn-sub");
+
+      btn.className = "buzzer-btn w-60 h-60 sm:w-68 sm:h-68 rounded-full border-4 border-white/25 flex flex-col items-center justify-center text-center p-6 focus:outline-none";
+
+      const isLockedOut = (roomData.lockedOutUids || []).includes(currentUser.uid);
+      const state = roomData.buzzerState;
+
+      if (!roomData.activeClue || state === "idle") {
+        btn.disabled = true;
+        btn.classList.add("buzzer-disabled");
+        icon.textContent = "⏳";
+        label.textContent = "STANDBY";
+        sub.textContent = "Waiting for next clue";
+      } else if (isLockedOut) {
+        btn.disabled = true;
+        btn.classList.add("buzzer-locked-out");
+        icon.textContent = "🚫";
+        label.textContent = "LOCKED OUT";
+        sub.textContent = "Wait for the next clue";
+      } else if (state === "locked") {
+        btn.disabled = true;
+        btn.classList.add("buzzer-locked");
+        icon.textContent = "👂";
+        label.textContent = "LISTEN";
+        sub.textContent = "Host is reading clue...";
+      } else if (state === "open") {
+        btn.disabled = false;
+        btn.classList.add("buzzer-ready", "cursor-pointer");
+        icon.textContent = "⚡";
+        label.textContent = "BUZZ IN!";
+        sub.textContent = "TAP NOW!";
+      } else if (state === "buzzed") {
+        btn.disabled = true;
+        if (roomData.buzzedPlayerUid === currentUser.uid) {
+          btn.classList.add("buzzer-won");
+          icon.textContent = "🏆";
+          label.textContent = "YOU'RE UP!";
+          sub.textContent = "Say your answer aloud!";
+        } else {
+          btn.classList.add("buzzer-disabled");
+          icon.textContent = "🔒";
+          label.textContent = "TOO LATE";
+          sub.textContent = `${roomData.buzzedPlayerName || "Someone"} buzzed first`;
+        }
+      }
+
+      // Mini Leaderboard
+      const lb = document.getElementById("player-leaderboard");
+      const playersList = Object.entries(roomData.players || {})
+        .map(([uid, p]) => ({ uid, ...p }))
+        .sort((a, b) => (b.score || 0) - (a.score || 0));
+
+      lb.innerHTML = "";
+      playersList.forEach((p, i) => {
+        const isMe = p.uid === currentUser.uid;
+        const pill = document.createElement("div");
+        pill.className = `shrink-0 px-3 py-1.5 rounded-xl border text-xs flex items-center gap-1.5 ${
+          isMe ? "bg-amber-400/20 border-amber-400/60 text-amber-200 font-bold" : "bg-slate-950/70 border-slate-800 text-slate-300"
+        }`;
+        pill.innerHTML = `<span>#${i + 1}</span><span>${escapeHtml(p.name)}</span><span class="font-display text-amber-300">${p.score < 0 ? "-" : ""}$${Math.abs(p.score || 0)}</span>`;
+        lb.appendChild(pill);
+      });
+    }
+
+    async function playerBuzzIn() {
+      if (!currentUser || !db || !currentRoomCode || !roomData) return;
+      if (roomData.buzzerState !== "open") return;
+      if ((roomData.lockedOutUids || []).includes(currentUser.uid)) return;
+
+      const btn = document.getElementById("btn-player-buzz");
+      btn.disabled = true;
+      const myName = roomData.players?.[currentUser.uid]?.name || "Player";
+
+      try {
+        const won = await runTransaction(db, async (tx) => {
+          const ref = roomDocRef(currentRoomCode);
+          const snap = await tx.get(ref);
+          if (!snap.exists()) return false;
+          const data = snap.data();
+
+          if (data.buzzerState !== "open") return false;
+          if ((data.lockedOutUids || []).includes(currentUser.uid)) return false;
+
+          tx.update(ref, {
+            buzzerState: "buzzed",
+            buzzedPlayerUid: currentUser.uid,
+            buzzedPlayerName: myName,
+            updatedAt: Date.now()
+          });
+          return true;
+        });
+
+        if (won) {
+          playSound("buzz");
+          if (navigator.vibrate) navigator.vibrate(120);
+        }
+      } catch (err) {
+        console.error("Buzz transaction error:", err);
+      }
+    }
+
+    document.getElementById("btn-player-buzz").addEventListener("click", playerBuzzIn);
+
+    // Leave Room Handlers
+    function leaveCurrentRoom() {
+      if (roomUnsubscribe) {
+        roomUnsubscribe();
+        roomUnsubscribe = null;
+      }
+      currentRole = null;
+      currentRoomCode = null;
+      roomData = null;
+      document.getElementById("modal-clue").classList.add("hidden");
+      switchView("lobby");
+    }
+
+    document.getElementById("btn-host-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Exit Game?", "Are you sure you want to leave the host board?");
+      if (ok) leaveCurrentRoom();
+    });
+
+    document.getElementById("btn-player-leave").addEventListener("click", async () => {
+      const ok = await showConfirm("Leave Game?", "You can rejoin anytime with the Room Code.");
+      if (ok) leaveCurrentRoom();
+    });
+
+    // =========================================================================
+    // 10. CUSTOM BOARD BUILDER (ADD/EDIT CATEGORIES, QUESTIONS, ANSWERS, JSON)
+    // =========================================================================
+    function openBuilder(fromHost = false) {
+      builderOpenedFromHost = fromHost;
+      if (fromHost && roomData) {
+        builderDraft = {
+          id: "",
+          name: roomData.boardName || "Custom Family Board",
+          categories: getRoomCategories()
+        };
+      } else {
+        builderDraft = JSON.parse(JSON.stringify(localWorkingBoard));
+      }
+
+      document.getElementById("btn-builder-apply-live").classList.toggle("hidden", !fromHost);
+      renderBuilder();
+      document.getElementById("modal-builder").classList.remove("hidden");
+    }
+
+    function renderBuilder() {
+      if (!builderDraft) return;
+      document.getElementById("builder-board-name").value = builderDraft.name || "";
+      document.getElementById("builder-saved-select").value = savedBoards.some(b => b.id === builderDraft.id) ? builderDraft.id : "";
+      document.getElementById("btn-builder-delete-saved").classList.toggle("hidden", !savedBoards.some(b => b.id === builderDraft.id));
+      document.getElementById("btn-builder-add-category").disabled = builderDraft.categories.length >= 6;
+
+      const container = document.getElementById("builder-categories-container");
+      container.innerHTML = "";
+
+      builderDraft.categories.forEach((cat, catIdx) => {
+        const card = document.createElement("div");
+        card.className = "bg-slate-950/75 border border-slate-800 rounded-2xl p-4 space-y-3";
+
+        card.innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800">
+            <div class="flex items-center gap-2 flex-1 min-w-[200px]">
+              <span class="px-2.5 py-1 rounded-lg bg-blue-900/70 text-amber-300 font-display text-xs font-bold">CAT ${catIdx + 1}</span>
+              <input type="text" value="${escapeHtml(cat.title)}" placeholder="Category Title" class="cat-title-input flex-1 rounded-xl bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none px-3 py-1.5 text-sm font-bold text-white" />
+            </div>
+            <div class="flex items-center gap-2">
+              <button class="btn-add-clue px-3 py-1.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-300 text-xs font-bold transition">+ Add Clue</button>
+              <button class="btn-del-cat px-3 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 text-xs font-bold transition">Delete Category</button>
+            </div>
+          </div>
+          <div class="clues-list space-y-2.5"></div>
+        `;
+
+        card.querySelector(".cat-title-input").addEventListener("input", (e) => {
+          builderDraft.categories[catIdx].title = e.target.value;
+        });
+
+        card.querySelector(".btn-add-clue").addEventListener("click", () => {
+          const clues = builderDraft.categories[catIdx].clues;
+          const nextVal = clues.length > 0 ? (Number(clues[clues.length - 1].value) || 100) + 100 : 100;
+          clues.push({
+            id: `c${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            value: nextVal,
+            question: "",
+            answer: "",
+            dailyDouble: false
+          });
+          renderBuilder();
+        });
+
+        card.querySelector(".btn-del-cat").addEventListener("click", () => {
+          if (builderDraft.categories.length <= 1) {
+            showToast("A board needs at least 1 category.", "error");
+            return;
+          }
+          builderDraft.categories.splice(catIdx, 1);
+          renderBuilder();
+        });
+
+        const cluesList = card.querySelector(".clues-list");
+        cat.clues.forEach((clue, clueIdx) => {
+          const row = document.createElement("div");
+          row.className = "grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-start bg-slate-900/70 border border-slate-800/90 rounded-xl p-3";
+          row.innerHTML = `
+            <div class="lg:col-span-2 flex lg:flex-col gap-2 items-center lg:items-stretch">
+              <div class="flex items-center gap-1 flex-1">
+                <span class="text-amber-300 font-bold text-xs">$</span>
+                <input type="number" step="50" min="0" value="${clue.value}" class="clue-val-input w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-2 py-1.5 text-sm font-bold text-amber-300" />
+              </div>
+              <label class="flex items-center gap-1.5 text-[11px] text-amber-200/90 font-semibold cursor-pointer select-none">
+                <input type="checkbox" ${clue.dailyDouble ? "checked" : ""} class="clue-dd-input accent-amber-400 w-3.5 h-3.5" />
+                ★ Daily Double
+              </label>
+            </div>
+            <div class="lg:col-span-5">
+              <textarea rows="2" placeholder="Clue / Question..." class="clue-q-input w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none px-2.5 py-1.5 text-xs sm:text-sm text-white">${escapeHtml(clue.question)}</textarea>
+            </div>
+            <div class="lg:col-span-4">
+              <input type="text" value="${escapeHtml(clue.answer)}" placeholder="Correct Answer..." class="clue-a-input w-full rounded-lg bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none px-2.5 py-2 text-xs sm:text-sm text-emerald-300" />
+            </div>
+            <div class="lg:col-span-1 flex justify-end">
+              <button class="btn-del-clue px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/50 text-slate-400 hover:text-white text-xs font-bold transition" title="Remove Clue">✕</button>
+            </div>
+          `;
+
+          row.querySelector(".clue-val-input").addEventListener("input", (e) => {
+            clue.value = parseInt(e.target.value, 10) || 0;
+          });
+          row.querySelector(".clue-dd-input").addEventListener("change", (e) => {
+            clue.dailyDouble = e.target.checked;
+          });
+          row.querySelector(".clue-q-input").addEventListener("input", (e) => {
+            clue.question = e.target.value;
+          });
+          row.querySelector(".clue-a-input").addEventListener("input", (e) => {
+            clue.answer = e.target.value;
+          });
+          row.querySelector(".btn-del-clue").addEventListener("click", () => {
+            builderDraft.categories[catIdx].clues.splice(clueIdx, 1);
+            renderBuilder();
+          });
+
+          cluesList.appendChild(row);
+        });
+
+        container.appendChild(card);
+      });
+    }
+
+    document.getElementById("builder-board-name").addEventListener("input", (e) => {
+      if (builderDraft) builderDraft.name = e.target.value;
+    });
+
+    document.getElementById("builder-saved-select").addEventListener("change", (e) => {
+      const id = e.target.value;
+      if (!id) return;
+      const found = savedBoards.find(b => b.id === id);
+      if (found) {
+        builderDraft = JSON.parse(JSON.stringify(found));
+        renderBuilder();
+      }
+    });
+
+    document.getElementById("btn-builder-add-category").addEventListener("click", () => {
+      if (!builderDraft || builderDraft.categories.length >= 6) return;
+      const idx = builderDraft.categories.length + 1;
+      builderDraft.categories.push({
+        title: `Category ${idx}`,
+        clues: [100, 200, 300, 400, 500].map((v, i) => ({
+          id: `c${Date.now()}-${idx}-${i}`,
+          value: v,
+          question: "",
+          answer: "",
+          dailyDouble: false
+        }))
+      });
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-new").addEventListener("click", () => {
+      builderDraft = {
+        id: "",
+        name: "My Custom Trivia",
+        categories: [1, 2, 3, 4].map((n) => ({
+          title: `Category ${n}`,
+          clues: [100, 200, 300, 400].map((v, i) => ({
+            id: `blank-${Date.now()}-${n}-${i}`,
+            value: v,
+            question: "",
+            answer: "",
+            dailyDouble: false
+          }))
+        }))
+      };
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-defaults").addEventListener("click", () => {
+      builderDraft = getDefaultBoard();
+      builderDraft.id = "";
+      renderBuilder();
+    });
+
+    document.getElementById("btn-builder-save").addEventListener("click", async () => {
+      if (!builderDraft) return;
+      const cleanName = (builderDraft.name || "").trim() || "Untitled Family Board";
+      builderDraft.name = cleanName;
+      localWorkingBoard = JSON.parse(JSON.stringify(builderDraft));
+
+      if (!currentUser || !db) {
+        showToast("Board updated for this session! Use Export JSON to save a file locally.", "info");
+        return;
+      }
+
+      try {
+        const boardId = (builderDraft.id && builderDraft.id !== "__default__")
+          ? builderDraft.id
+          : `board-${Date.now()}`;
+        builderDraft.id = boardId;
+
+        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "custom_boards", boardId), {
+          name: cleanName,
+          categoriesJson: JSON.stringify(builderDraft.categories),
+          updatedAt: Date.now()
+        });
+
+        showToast(`Saved "${cleanName}"!`, "success");
+      } catch (err) {
+        console.error("Save board error:", err);
+        showToast("Could not save board: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-builder-delete-saved").addEventListener("click", async () => {
+      if (!currentUser || !db || !builderDraft?.id) return;
+      const ok = await showConfirm("Delete Saved Board?", `Delete "${builderDraft.name}" permanently?`);
+      if (!ok) return;
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "custom_boards", builderDraft.id));
+        builderDraft.id = "";
+        renderBuilder();
+        showToast("Saved board deleted.", "info");
+      } catch (err) {
+        showToast("Could not delete board: " + err.message, "error");
+      }
+    });
+
+    document.getElementById("btn-builder-apply-live").addEventListener("click", async () => {
+      if (!currentUser || !db || !currentRoomCode || !builderDraft) return;
+      try {
+        await updateDoc(roomDocRef(currentRoomCode), {
+          boardName: (builderDraft.name || "").trim() || "Family Jeopardy!",
+          categoriesJson: JSON.stringify(builderDraft.categories),
+          updatedAt: Date.now()
+        });
+        document.getElementById("modal-builder").classList.add("hidden");
+        showToast("Live game board updated!", "success");
+      } catch (err) {
+        showToast("Could not update live board: " + err.message, "error");
+      }
+    });
+
+    // Export / Import JSON
+    document.getElementById("btn-builder-export").addEventListener("click", () => {
+      if (!builderDraft) return;
+      const payload = JSON.stringify({ name: builderDraft.name, categories: builderDraft.categories }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${(builderDraft.name || "family-jeopardy").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Exported board as JSON!", "success");
+    });
+
+    document.getElementById("btn-builder-import").addEventListener("click", () => {
+      document.getElementById("input-import-json").click();
+    });
+
+    document.getElementById("input-import-json").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.categories) || parsed.categories.length === 0) {
+            throw new Error("JSON must contain a categories array.");
+          }
+          builderDraft = {
+            id: "",
+            name: parsed.name || "Imported Trivia Board",
+            categories: parsed.categories.map((cat, ci) => ({
+              title: cat.title || `Category ${ci + 1}`,
+              clues: (cat.clues || []).map((cl, ri) => ({
+                id: cl.id || `imp-${ci}-${ri}-${Date.now()}`,
+                value: Number(cl.value) || (ri + 1) * 100,
+                question: cl.question || "",
+                answer: cl.answer || "",
+                dailyDouble: Boolean(cl.dailyDouble)
+              }))
+            }))
+          };
+          renderBuilder();
+          showToast("Imported board successfully!", "success");
+        } catch (err) {
+          showToast("Invalid JSON file: " + err.message, "error");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-open-builder-lobby").addEventListener("click", () => openBuilder(false));
+    document.getElementById("btn-host-edit-board").addEventListener("click", () => openBuilder(true));
+    document.getElementById("btn-builder-close").addEventListener("click", () => {
+      document.getElementById("modal-builder").classList.add("hidden");
+    });
+
+    // =========================================================================
+    // 11. STANDALONE FIREBASE SETUP MODAL CONTROLS
+    // =========================================================================
+    function parseLooseFirebaseConfig(raw) {
+      const trimmed = raw.trim();
+      const start = trimmed.indexOf("{");
+      const end = trimmed.lastIndexOf("}");
+      if (start === -1 || end === -1) {
+        throw new Error("Please paste the { ... } firebaseConfig object.");
+      }
+      let objText = trimmed.slice(start, end + 1);
+      objText = objText
+        .replace(/\/\/.*$/gm, "")
+        .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+        .replace(/'/g, '"')
+        .replace(/,\s*}/g, "}");
+      const parsed = JSON.parse(objText);
+      if (!parsed.apiKey || !parsed.projectId) {
+        throw new Error("Config must include at least apiKey and projectId.");
+      }
+      return parsed;
+    }
+
+    document.getElementById("btn-open-setup").addEventListener("click", () => {
+      document.getElementById("setup-config-error").classList.add("hidden");
+      document.getElementById("modal-firebase-setup").classList.remove("hidden");
+    });
+    document.getElementById("btn-close-setup").addEventListener("click", () => {
+      document.getElementById("modal-firebase-setup").classList.add("hidden");
+    });
+    document.getElementById("btn-cancel-setup").addEventListener("click", () => {
+      document.getElementById("modal-firebase-setup").classList.add("hidden");
+    });
+    document.getElementById("btn-apply-firebase-config").addEventListener("click", async () => {
+      const errEl = document.getElementById("setup-config-error");
+      errEl.classList.add("hidden");
+      try {
+        const cfg = parseLooseFirebaseConfig(document.getElementById("input-firebase-config").value);
+        document.getElementById("modal-firebase-setup").classList.add("hidden");
+        await initFirebase(cfg);
+      } catch (err) {
+        errEl.textContent = err.message;
+        errEl.classList.remove("hidden");
+      }
+    });
+
+    // Start Application
+    initFirebase();
+  </script>
 </body>
-
 </html>
